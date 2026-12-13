@@ -20,7 +20,7 @@
     "vite": "8.3.0",
     "@vitejs/plugin-react": "latest",
     "@vitejs/plugin-rsc": "latest",
-    "@cloudflare/vite-plugin": "beta",
+    "@cloudflare/vite-plugin": "latest",
     "cf": "latest"
   },
   "type": "module",
