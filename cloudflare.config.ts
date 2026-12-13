@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker } from "cf/config"
 
 export default defineConfig({
   worker: defineWorker({
@@ -9,11 +9,11 @@ export default defineConfig({
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"]
     },
     env: {
       ASSETS: bindings.assets(),
-      IMAGES: bindings.images(),
-    },
-  }),
-});
+      IMAGES: bindings.images()
+    }
+  })
+})

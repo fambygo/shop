@@ -1,18 +1,18 @@
-import { defineConfig } from "vite";
-import vinext from "vinext";
-import { cloudflare } from "@cloudflare/vite-plugin";
-import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
+import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer"
+import { cloudflare } from "@cloudflare/vite-plugin"
+import { defineConfig } from "vite"
+import vinext from "vinext"
 
 export default defineConfig({
   plugins: [
     vinext({
-      images: { optimizer: imagesOptimizer() },
+      images: { optimizer: imagesOptimizer() }
     }),
     cloudflare({
       viteEnvironment: {
         name: "rsc",
-        childEnvironments: ["ssr"],
-      },
-    }),
-  ],
-});
+        childEnvironments: ["ssr"]
+      }
+    })
+  ]
+})
