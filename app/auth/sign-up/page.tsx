@@ -1,13 +1,12 @@
 "use client"
 
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { SubmitEvent, useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 
 export default function Page() {
@@ -18,26 +17,18 @@ export default function Page() {
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
 
-  const handleSignUp = async (e: React.FormEvent) => {
+  const handleSignUp = async (e: SubmitEvent) => {
     e.preventDefault()
     const supabase = createClient()
     setIsLoading(true)
     setError(null)
-
     if (password !== repeatPassword) {
       setError("Passwords do not match")
       setIsLoading(false)
       return
     }
-
     try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/protected`
-        }
-      })
+      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/protected` } })
       if (error) throw error
       router.push("/auth/sign-up-success")
     } catch (error: unknown) {
@@ -48,7 +39,7 @@ export default function Page() {
   }
 
   return (
-    <Card>
+    <Card className="w-full max-w-sm mx-auto">
       <CardHeader>
         <CardTitle className="font-medium text-lg tracking-normal">Sign up</CardTitle>
         <CardDescription>Create a new account</CardDescription>

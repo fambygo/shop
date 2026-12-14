@@ -1,12 +1,11 @@
 "use client"
 
-import { useState } from "react"
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { SubmitEvent, useState } from "react"
 import Link from "next/link"
 
 export default function Page() {
@@ -15,16 +14,13 @@ export default function Page() {
   const [success, setSuccess] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleForgotPassword = async (e: React.FormEvent) => {
+  const handleForgotPassword = async (e: SubmitEvent) => {
     e.preventDefault()
     const supabase = createClient()
     setIsLoading(true)
     setError(null)
-
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/update-password`
-      })
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/update-password` })
       if (error) throw error
       setSuccess(true)
     } catch (error: unknown) {
@@ -35,7 +31,7 @@ export default function Page() {
   }
 
   return success ? (
-    <Card>
+    <Card className="w-full max-w-sm mx-auto">
       <CardHeader>
         <CardTitle className="font-medium text-lg tracking-normal">Check Your Email</CardTitle>
         <CardDescription>Password reset instructions sent</CardDescription>
@@ -45,7 +41,7 @@ export default function Page() {
       </CardContent>
     </Card>
   ) : (
-    <Card>
+    <Card className="w-full max-w-sm mx-auto">
       <CardHeader>
         <CardTitle className="font-medium text-lg tracking-normal">Reset Your Password</CardTitle>
         <CardDescription>Type in your email and we&apos;ll send you a link to reset your password</CardDescription>

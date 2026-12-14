@@ -51,7 +51,7 @@ export default async function Layout({ children }: Readonly<{ children: React.Re
               )}
             </div>
           </header>
-          <main>{children}</main>
+          <main className="p-2.5">{children}</main>
           <Toaster swipeDirections={["bottom", "left", "right", "top"]} />
         </ThemeProvider>
       </body>
