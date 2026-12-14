@@ -79,8 +79,10 @@
 
   "auth": {
     "enabled": true,
-    "site_url": "http://localhost:3000",
-    "additional_redirect_urls": [],
+    "site_url": "https://famby.bond",
+    "additional_redirect_urls": [
+      "https://famby.bond/**"
+    ],
     "jwt_expiry": 3600,
     // "jwt_issuer": "",
     // "signing_keys_path": "./signing_keys.json",
