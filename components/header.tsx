@@ -11,7 +11,7 @@ export async function Header() {
 
   return (
     <header className="flex items-center justify-between sticky top-0 bg-background border-b-2 select-none p-2.5">
-      <div className="flex gap-2.5">
+      <div className="flex items-center gap-2.5">
         <ThemeToggler />
         <Link href="/">
           <h1 className="font-mono">Famby Shop</h1>
