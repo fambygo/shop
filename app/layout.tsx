@@ -1,6 +1,7 @@
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Inter, Space_Grotesk, Space_Mono, Syne } from "next/font/google"
 import { ThemeToggler } from "@/components/theme-toggler"
-import { Separator } from "@/components/ui/separator"
+import { createClient } from "@/lib/supabase/server"
 import { Toaster } from "@/components/ui/sonner"
 import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
@@ -17,7 +18,12 @@ export const metadata: Metadata = {
   title: "Famby Shop"
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async ({ children }: Readonly<{ children: React.ReactNode }>) => {
+  const supabase = await createClient()
+  const {
+    data: { user }
+  } = await supabase.auth.getUser()
+
   return (
     <html lang="en" className={cn("font-sans", inter.variable, spaceGrotesk.variable, spaceMono.variable, syne.variable)}>
       <body>
@@ -30,9 +36,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </div>
             <div>
               <ThemeToggler />
+              {!user && (
+                <Avatar>
+                  <AvatarImage src="" />
+                  <AvatarFallback>FS</AvatarFallback>
+                </Avatar>
+              )}
             </div>
           </header>
-          <main className="p-2.5">{children}</main>
+          <main>{children}</main>
           <Toaster swipeDirections={["bottom", "left", "right", "top"]} />
         </ThemeProvider>
       </body>
