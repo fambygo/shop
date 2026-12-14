@@ -1,6 +1,6 @@
-import { ThemeToggler } from "@/components/theme-toggler"
 import { createClient } from "@/lib/supabase/server"
-import { Button } from "@/components/ui/button"
+import { HeaderButton } from "./header-button"
+import { ThemeToggler } from "./theme-toggler"
 import Link from "next/link"
 
 export async function Header() {
@@ -17,7 +17,7 @@ export async function Header() {
           <h1 className="font-mono">Famby Shop</h1>
         </Link>
       </div>
-      {user ? <Button render={<Link href="/auth/account" />}>Account</Button> : <Button render={<Link href="/auth/login" />}>Login</Button>}
+      <HeaderButton initialUser={user} />
     </header>
   )
 }

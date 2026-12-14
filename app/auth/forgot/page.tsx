@@ -1,0 +1,66 @@
+"use client"
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { createClient } from "@/lib/supabase/client"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { SubmitEvent, useState } from "react"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
+import Link from "next/link"
+
+export default function Page() {
+  const [email, setEmail] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+  const router = useRouter()
+
+  const handleForgot = async (event: SubmitEvent) => {
+    event.preventDefault()
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    const supabase = createClient()
+    setIsLoading(true)
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email)
+      if (error) throw error
+      router.push(`/auth/verify?email=${email}&type=email`)
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : "An error occurred")
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <Card className="w-full max-w-sm mx-auto">
+      <CardHeader>
+        <CardTitle className="font-medium text-lg tracking-normal">Reset your password</CardTitle>
+        <CardDescription>Type in your email and we&apos;ll send you a otp to reset your password</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleForgot}>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="email">Email</FieldLabel>
+              <Input id="email" type="email" placeholder="m@example.com" autoComplete="email" enterKeyHint="send" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </Field>
+            <FieldGroup>
+              <Field>
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading ? "Sending..." : "Send reset email"}
+                </Button>
+                <FieldDescription className="text-center">
+                  Remembered password?&nbsp;
+                  <Link href="/auth/sign-in" className="underline">
+                    Sign in
+                  </Link>
+                </FieldDescription>
+              </Field>
+            </FieldGroup>
+          </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
+  )
+}
