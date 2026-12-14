@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk, Space_Mono, Syne } from "next/font/google"
 import { ThemeToggler } from "@/components/theme-toggler"
 import { createClient } from "@/lib/supabase/server"
 import { Toaster } from "@/components/ui/sonner"
+import { Button } from "@/components/ui/button"
 import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
 import { cn } from "@/lib/utils"
@@ -18,14 +19,14 @@ export const metadata: Metadata = {
   title: "Famby Shop"
 }
 
-export default async ({ children }: Readonly<{ children: React.ReactNode }>) => {
+export default async function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   const supabase = await createClient()
   const {
     data: { user }
   } = await supabase.auth.getUser()
 
   return (
-    <html lang="en" className={cn("font-sans", inter.variable, spaceGrotesk.variable, spaceMono.variable, syne.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", inter.variable, spaceGrotesk.variable, spaceMono.variable, syne.variable)}>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <header className="flex items-center justify-between sticky top-0 bg-background border-b-2 select-none p-2.5">
@@ -34,13 +35,19 @@ export default async ({ children }: Readonly<{ children: React.ReactNode }>) => 
                 <h1 className="font-mono">Famby Shop</h1>
               </Link>
             </div>
-            <div>
+            <div className="flex gap-2.5">
               <ThemeToggler />
-              {!user && (
-                <Avatar>
-                  <AvatarImage src="" />
-                  <AvatarFallback>FS</AvatarFallback>
-                </Avatar>
+              {user ? (
+                <>
+                  <Avatar>
+                    <AvatarImage src="" />
+                    <AvatarFallback>FS</AvatarFallback>
+                  </Avatar>
+                </>
+              ) : (
+                <>
+                  <Button render={<Link href="/auth/login" />}>Login</Button>
+                </>
               )}
             </div>
           </header>

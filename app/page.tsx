@@ -1,1 +1,3 @@
-export default () => <h1>Famby Shop</h1>
+export default function Page() {
+  return <h1>Famby Shop</h1>
+}
