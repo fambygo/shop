@@ -35,7 +35,7 @@ export const ThemeToggler = ({ className }: React.ComponentProps<typeof Button>)
         "overflow-hidden rounded-full",
         // opt out of neubrutalism, back to stock shadcn
         "border! border-foreground/15! shadow-none! font-medium! transition-all!",
-        "hover:translate-none! active:translate-y-px! focus-visible:outline-none!",
+        "translate-none! focus-visible:outline-none!",
         className
       )}
     >

@@ -5,6 +5,7 @@ import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
 import { cn } from "@/lib/utils"
 import "./globals.css"
+import { Separator } from "@/components/ui/separator"
 
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-heading" })
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" })
@@ -20,10 +21,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={cn("font-sans", inter.variable, spaceGrotesk.variable, spaceMono.variable, syne.variable)}>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <header>
+          <header className="p-2.5">
             <ThemeToggler />
           </header>
-          <main>{children}</main>
+          <Separator />
+          <main className="p-2.5">{children}</main>
           <Toaster swipeDirections={["bottom", "left", "right"]} />
         </ThemeProvider>
       </body>
