@@ -1,11 +1,12 @@
-import { ThemeToggler } from "@/components/theme-toggler"
 import { Inter, Space_Grotesk, Space_Mono, Syne } from "next/font/google"
+import { ThemeToggler } from "@/components/theme-toggler"
+import { Separator } from "@/components/ui/separator"
 import { Toaster } from "@/components/ui/sonner"
 import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
 import { cn } from "@/lib/utils"
+import Link from "next/link"
 import "./globals.css"
-import { Separator } from "@/components/ui/separator"
 
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-heading" })
 const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" })
@@ -21,12 +22,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={cn("font-sans", inter.variable, spaceGrotesk.variable, spaceMono.variable, syne.variable)}>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <header className="p-2.5">
-            <ThemeToggler />
+          <header className="flex items-center justify-between sticky top-0 bg-background border-b-2 select-none p-2.5">
+            <div>
+              <Link href="/">
+                <h1 className="font-mono">Famby Shop</h1>
+              </Link>
+            </div>
+            <div>
+              <ThemeToggler />
+            </div>
           </header>
-          <Separator />
           <main className="p-2.5">{children}</main>
-          <Toaster swipeDirections={["bottom", "left", "right"]} />
+          <Toaster swipeDirections={["bottom", "left", "right", "top"]} />
         </ThemeProvider>
       </body>
     </html>

@@ -5,4 +5,3 @@ next-env.d.ts
 /dist/
 .vinext/
 .cloudflare/
-wrangler.json
