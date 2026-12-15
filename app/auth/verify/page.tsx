@@ -3,10 +3,10 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { OTPInput, REGEXP_ONLY_DIGITS } from "input-otp"
 import { createClient } from "@/lib/supabase/client"
-import { useSearchParams } from "next/navigation"
+import { redirect, useSearchParams } from "next/navigation"
 import { Slot } from "@/components/ui/otp-slot"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
 export default function Page() {
@@ -14,12 +14,19 @@ export default function Page() {
   const searchParams = useSearchParams()
   const email = searchParams.get("email")
   const type = searchParams.get("type")
+  const [isLoading, setIsLoading] = useState(false)
+  const [cooldown, setCooldown] = useState(0)
+
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setTimeout(() => setCooldown((c) => c - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [cooldown])
 
   const emailOtpTypes = ["email", "email_change", "invite", "recovery"] as const
   const isAllowedEmailOtpType = (value: string | null): value is (typeof emailOtpTypes)[number] => value !== null && (emailOtpTypes as readonly string[]).includes(value)
-  if (!email || !isAllowedEmailOtpType(type)) throw new Error("")
+  if (!email || !isAllowedEmailOtpType(type)) redirect("/auth/sign-in")
 
-  const [isLoading, setIsLoading] = useState(false)
   let desc = null
   if (type == "email") desc = "verify your email"
   if (type == "email_change") desc = "change your email"
@@ -34,11 +41,27 @@ export default function Page() {
     try {
       const { error } = await supabase.auth.verifyOtp({ email, token, type })
       if (error) throw error
-      router.push(type == "recovery" ? `/auth/update-password?email=${email}` : "/")
+      router.push(type == "recovery" ? "/auth/update-password" : "/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
-    } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleResend = async () => {
+    const supabase = createClient()
+    setCooldown(60)
+
+    try {
+      const { error } =
+        type == "recovery"
+          ? await supabase.auth.resetPasswordForEmail(email)
+          : await supabase.auth.resend({ type: type == "email" ? "signup" : "email_change", email })
+      if (error) throw error
+      toast.success("A new code has been sent")
+    } catch (error: unknown) {
+      setCooldown(0)
+      toast.error(error instanceof Error ? error.message : "An error occurred")
     }
   }
 
@@ -66,10 +89,14 @@ export default function Page() {
             </div>
           )}
         />
-        <div>
-          <p className="inline-block text-muted-foreground">Didn&apos;t receive an email?&nbsp;</p>
-          <span className="cursor-pointer hover:underline">Resend</span>
-        </div>
+        {type != "invite" && (
+          <div>
+            <p className="inline-block text-muted-foreground">Didn&apos;t receive an email?&nbsp;</p>
+            <button type="button" className="cursor-pointer hover:underline disabled:opacity-50 disabled:no-underline" disabled={cooldown > 0} onClick={handleResend}>
+              {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend"}
+            </button>
+          </div>
+        )}
       </CardContent>
     </Card>
   )

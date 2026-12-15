@@ -20,22 +20,21 @@ export default function Page() {
   const handleSignUp = async (event: SubmitEvent) => {
     event.preventDefault()
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-    const supabase = createClient()
-    setIsLoading(true)
 
     if (password !== rePass) {
       toast.error("Passwords do not match")
-      setIsLoading(false)
       return
     }
+
+    const supabase = createClient()
+    setIsLoading(true)
 
     try {
       const { error } = await supabase.auth.signUp({ email, password })
       if (error) throw error
-      router.push(`/auth/success?email=${email}`)
+      router.push(`/auth/success?email=${encodeURIComponent(email)}`)
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
-    } finally {
       setIsLoading(false)
     }
   }

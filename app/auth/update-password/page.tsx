@@ -3,22 +3,28 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { createClient } from "@/lib/supabase/client"
-import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { SubmitEvent, useState } from "react"
+import { SubmitEvent, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 export default function Page() {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const email = searchParams.get("email")
-
+  const [email, setEmail] = useState<string | null>(null)
   const [password, setPassword] = useState("")
   const [isLoading, setIsLoading] = useState(false)
 
-  if (!email) throw new Error("")
+  useEffect(() => {
+    createClient()
+      .auth.getUser()
+      .then(({ data }) => {
+        if (data.user) setEmail(data.user.email ?? "")
+        else router.replace("/auth/sign-in")
+      })
+  }, [router])
+
+  if (email === null) return null
 
   const handleUpdatePassword = async (event: SubmitEvent) => {
     event.preventDefault()
@@ -27,12 +33,11 @@ export default function Page() {
     setIsLoading(true)
 
     try {
-      const { error } = await supabase.auth.updateUser({ email })
+      const { error } = await supabase.auth.updateUser({ password })
       if (error) throw error
       router.push("/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
-    } finally {
       setIsLoading(false)
     }
   }
@@ -48,7 +53,6 @@ export default function Page() {
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="password">New password</FieldLabel>
-              <input type="email" value={email} autoComplete="email" required hidden />
               <Input id="password" type="password" autoComplete="new-password" enterKeyHint="send" required value={password} onChange={(e) => setPassword(e.target.value)} />
             </Field>
             <FieldGroup>
