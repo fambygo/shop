@@ -22,7 +22,7 @@ export function LogoutButton() {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="secondary" />}>Sign Out</AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="destructive" data-slot="button" />}>Sign Out</AlertDialogTrigger>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>Are you sure?</AlertDialogTitle>

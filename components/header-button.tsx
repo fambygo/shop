@@ -50,12 +50,10 @@ export function HeaderButton({ initialUser }: { initialUser: User | null }) {
       if (document.visibilityState === "visible") verify()
     }
     document.addEventListener("visibilitychange", onVisible)
-    const poll = setInterval(onVisible, 60_000)
 
     return () => {
       subscription.unsubscribe()
       document.removeEventListener("visibilitychange", onVisible)
-      clearInterval(poll)
     }
   }, [router])
 
