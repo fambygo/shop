@@ -6,16 +6,18 @@ import { createClient } from "@/lib/supabase/client"
 import { redirect, useSearchParams } from "next/navigation"
 import { Slot } from "@/components/ui/otp-slot"
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 export default function Page() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const email = searchParams.get("email")
+  const email = searchParams.get("email")?.replaceAll(" ", "+")
   const type = searchParams.get("type")
+  const [code, setCode] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [cooldown, setCooldown] = useState(0)
+  const otpRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (cooldown <= 0) return
@@ -41,10 +43,13 @@ export default function Page() {
     try {
       const { error } = await supabase.auth.verifyOtp({ email, token, type })
       if (error) throw error
-      router.push(type == "recovery" ? "/auth/update-password" : "/")
+      toast.success(type == "recovery" ? "Code verified" : type == "invite" ? "Invitation accepted" : type == "email_change" ? "Email changed" : "Email verified")
+      router.push(type == "recovery" || type == "invite" ? "/auth/update-password" : "/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
+      setCode("")
       setIsLoading(false)
+      setTimeout(() => otpRef.current?.focus(), 0)
     }
   }
 
@@ -75,6 +80,9 @@ export default function Page() {
       </CardHeader>
       <CardContent className="flex flex-col gap-2.5">
         <OTPInput
+          ref={otpRef}
+          value={code}
+          onChange={setCode}
           maxLength={7}
           disabled={isLoading}
           onComplete={handleVerify}
