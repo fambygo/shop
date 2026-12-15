@@ -43,7 +43,7 @@ export default function Page() {
     try {
       const { error } = await supabase.auth.verifyOtp({ email, token, type })
       if (error) throw error
-      toast.success(type == "recovery" ? "Code verified" : type == "invite" ? "Invitation accepted" : type == "email_change" ? "Email changed" : "Email verified")
+      toast.success(type == "recovery" ? "Code verified" : type == "invite" ? "Invitation accepted, thanks for being with us" : type == "email_change" ? "Email changeded successfully" : "Email verified successfully")
       router.push(type == "recovery" || type == "invite" ? "/auth/update-password" : "/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")

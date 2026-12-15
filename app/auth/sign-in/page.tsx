@@ -23,9 +23,9 @@ export default function Page() {
     setIsLoading(true)
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { data:{user}, error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) throw error
-      toast.success("Signed in")
+      toast.success(`Signed in as ${user?.email}`)
       router.push("/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")

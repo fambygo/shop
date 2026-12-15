@@ -23,7 +23,7 @@ export default function Page() {
     try {
       const { error } = await supabase.auth.updateUser({ password })
       if (error) throw error
-      toast.success("Password updated")
+      toast.success("Password updated for your account")
       router.push("/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")

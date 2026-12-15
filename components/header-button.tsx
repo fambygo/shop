@@ -27,6 +27,6 @@ export function HeaderButton({ initialUser }: { initialUser: User | null }) {
     if (user && guestOnly) router.replace("/")
   }, [user, pathname, router])
 
-  if (user) return <Button render={<Link href="/account" />}>Account</Button>
-  else return <Button render={<Link href="/auth/sign-in" />}>Sign in</Button>
+  if (user) return <Button nativeButton={false} render={<Link href="/account" />}>Account</Button>
+  else return <Button nativeButton={false} render={<Link href="/auth/sign-in" />}>Sign in</Button>
 }

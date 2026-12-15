@@ -32,7 +32,7 @@ export default function Page() {
     try {
       const { error } = await supabase.auth.signUp({ email, password })
       if (error) throw error
-      toast.success("Verification code sent")
+      toast.success(`Verification code sent to ${email}`)
       router.push(`/auth/success?email=${encodeURIComponent(email)}`)
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
