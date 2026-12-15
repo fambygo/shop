@@ -11,11 +11,12 @@ import { useState } from "react"
 
 export function LogoutButton() {
   const router = useRouter()
-  const [ scope, setScope ] = useState<SignOutScope>("local")
+  const [scope, setScope] = useState<SignOutScope>("local")
 
   const logout = async () => {
     const supabase = createClient()
-    await supabase.auth.signOut({ scope })
+    const { error } = await supabase.auth.signOut({ scope })
+    if (error) return
     router.push("/")
   }
 
@@ -25,21 +26,21 @@ export function LogoutButton() {
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-          <AlertDialogDescription>You&apos;ll be signed out from {scope == "local" ?"this device": scope=="others"?"other devices":scope=="global"?"all devices":null}</AlertDialogDescription>
+          <AlertDialogDescription>You'll be signed out from {scope === "local" ? "this device" : scope === "others" ? "other devices" : "all devices"}.</AlertDialogDescription>
         </AlertDialogHeader>
         <FieldGroup>
           <Field orientation="horizontal">
-            <Checkbox id="others" name="others" />
+            <Checkbox id="others" checked={scope === "others"} onCheckedChange={(checked) => setScope(checked ? "others" : "local")} />
             <FieldLabel htmlFor="others">From other devices</FieldLabel>
           </Field>
           <Field orientation="horizontal">
-            <Checkbox id="global" name="global" />
+            <Checkbox id="global" checked={scope === "global"} onCheckedChange={(checked) => setScope(checked ? "global" : "local")} />
             <FieldLabel htmlFor="global">From all devices</FieldLabel>
           </Field>
         </FieldGroup>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction>Confirm</AlertDialogAction>
+          <AlertDialogAction onClick={logout}>Confirm</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

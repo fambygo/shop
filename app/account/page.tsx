@@ -10,7 +10,13 @@ export default async function ProtectedPage() {
 
   return (
     <div className="w-full max-w-sm flex flex-col mx-auto gap-2.5">
-      <Card></Card>
+      <div>
+        <h1 className="text-xl">Manage your account</h1>
+        <p className="text-sm text-muted-foreground">{data?.claims.email}</p>
+      </div>
+      <Card>
+        
+      </Card>
       <LogoutButton />
     </div>
   )
