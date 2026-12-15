@@ -15,15 +15,16 @@ export default function Page() {
   const email = searchParams.get("email")
   const type = searchParams.get("type")
 
+  const emailOtpTypes = ["email", "email_change", "invite", "recovery"] as const
+  const isAllowedEmailOtpType = (value: string | null): value is (typeof emailOtpTypes)[number] => value !== null && (emailOtpTypes as readonly string[]).includes(value)
+  if (!email || !isAllowedEmailOtpType(type)) throw new Error("")
+
   const [isLoading, setIsLoading] = useState(false)
-  if (!email || !type) throw new Error("")
-  let desc
-  switch (type) {
-    case "email":
-      desc = "verify your email"
-    default:
-      throw new Error("")
-  }
+  let desc = null
+  if (type == "email") desc = "verify your email"
+  if (type == "email_change") desc = "change your email"
+  if (type == "invite") desc = "complete your invitation"
+  if (type == "recovery") desc = "recover your account"
 
   const handleVerify = async (token: string) => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -33,7 +34,7 @@ export default function Page() {
     try {
       const { error } = await supabase.auth.verifyOtp({ email, token, type })
       if (error) throw error
-      router.push("/")
+      router.push(type == "recovery" ? `/auth/update-password?email={email}` : "/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
     } finally {
@@ -45,7 +46,9 @@ export default function Page() {
     <Card className="w-full max-w-sm mx-auto">
       <CardHeader>
         <CardTitle className="font-medium text-lg tracking-normal">Verify one time passcode</CardTitle>
-        <CardDescription>We&apos;ve sent an otp to <span className="underline">{email}</span>. Use it to {desc}.</CardDescription>
+        <CardDescription>
+          We&apos;ve sent an otp to <span className="underline">{email}</span>. Use it to {desc}.
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-2.5">
         <OTPInput

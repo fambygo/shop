@@ -1,30 +1,37 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { createClient } from "@/lib/supabase/client"
+import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { SubmitEvent, useState } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 
 export default function Page() {
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const email = searchParams.get("email")
 
-  const handleUpdatePassword = async (e: SubmitEvent) => {
-    e.preventDefault()
+  const [password, setPassword] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+
+  if (!email) throw new Error("")
+
+  const handleUpdatePassword = async (event: SubmitEvent) => {
+    event.preventDefault()
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     const supabase = createClient()
     setIsLoading(true)
-    setError(null)
+
     try {
-      const { error } = await supabase.auth.updateUser({ password })
+      const { error } = await supabase.auth.updateUser({ email })
       if (error) throw error
-      router.push("/protected")
+      router.push("/")
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred")
+      toast.error(error instanceof Error ? error.message : "An error occurred")
     } finally {
       setIsLoading(false)
     }
@@ -34,20 +41,24 @@ export default function Page() {
     <Card className="w-full max-w-sm mx-auto">
       <CardHeader>
         <CardTitle className="font-medium text-lg tracking-normal">Reset Your Password</CardTitle>
-        <CardDescription>Please enter your new password below.</CardDescription>
+        <CardDescription>Set a new password for {email}.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleUpdatePassword}>
-          <div className="flex flex-col gap-6">
-            <div className="grid gap-2">
-              <Label htmlFor="password">New password</Label>
-              <Input id="password" type="password" placeholder="New password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-            </div>
-            {error && <p className="text-sm text-red-500">{error}</p>}
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Saving..." : "Save new password"}
-            </Button>
-          </div>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="password">New password</FieldLabel>
+              <input type="email" value={email} autoComplete="email" required hidden />
+              <Input id="password" type="password" autoComplete="new-password" enterKeyHint="send" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            </Field>
+            <FieldGroup>
+              <Field>
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading ? "Saving..." : "Save new password"}
+                </Button>
+              </Field>
+            </FieldGroup>
+          </FieldGroup>
         </form>
       </CardContent>
     </Card>

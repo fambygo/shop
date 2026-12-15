@@ -11,10 +11,10 @@ import { toast } from "sonner"
 import Link from "next/link"
 
 export default function Page() {
+  const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
 
   const handleLogin = async (event: SubmitEvent) => {
     event.preventDefault()

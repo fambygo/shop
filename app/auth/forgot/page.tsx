@@ -11,9 +11,9 @@ import { toast } from "sonner"
 import Link from "next/link"
 
 export default function Page() {
+  const router = useRouter()
   const [email, setEmail] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
 
   const handleForgot = async (event: SubmitEvent) => {
     event.preventDefault()
