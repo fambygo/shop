@@ -80,9 +80,7 @@
   "auth": {
     "enabled": true,
     "site_url": "https://famby.bond",
-    "additional_redirect_urls": [
-      "https://famby.bond/**"
-    ],
+    "additional_redirect_urls": ["https://famby.bond/**"],
     "jwt_expiry": 3600,
     // "jwt_issuer": "",
     // "signing_keys_path": "./signing_keys.json",
@@ -131,13 +129,33 @@
         "pass": "env(RESEND_API_KEY)",
         "admin_email": "auth@famby.bond",
         "sender_name": "Famby Shop"
+      },
+      "template": {
+        "confirmation": {
+          "subject": "Confirm your email address",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "invite": {
+          "subject": "You've been invited",
+          "content_path": "./supabase/templates/invite.html"
+        },
+        "magic_link": {
+          "subject": "Your sign in OTP",
+          "content_path": "./supabase/templates/magic_link.html"
+        },
+        "email_change": {
+          "subject": "Confirm your new email address",
+          "content_path": "./supabase/templates/email_change.html"
+        },
+        "recovery": {
+          "subject": "Reset your password",
+          "content_path": "./supabase/templates/recovery.html"
+        },
+        "reauthentication": {
+          "subject": "Here is your verification code",
+          "content_path": "./supabase/templates/reauthentication.html"
+        }
       }
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
       // "notification": {
       //   "password_changed": {
       //     "enabled": true,
