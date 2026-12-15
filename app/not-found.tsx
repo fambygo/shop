@@ -6,7 +6,9 @@ export default function NotFound() {
     <div>
       <h2>404 - Page Not Found</h2>
       <p>Could not find the requested resource.</p>
-      <Button render={<Link href="/" />}>Home</Button>{" "}
+      <Button nativeButton={false} render={<Link href="/" />}>
+        Home
+      </Button>{" "}
     </div>
   )
 }

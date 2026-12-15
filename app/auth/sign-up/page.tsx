@@ -63,7 +63,7 @@ export default function Page() {
             </Field>
             <FieldGroup>
               <Field>
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                <Button type="submit" disabled={isLoading}>
                   {isLoading ? "Creating an account..." : "Sign up"}
                 </Button>
                 <FieldDescription className="text-center">

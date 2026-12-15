@@ -24,7 +24,7 @@ export default function Page() {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email)
       if (error) throw error
-      router.push(`/auth/verify?email=${email}&type=email`)
+      router.push(`/auth/verify?email=${email}&type=recovery`)
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
     } finally {
