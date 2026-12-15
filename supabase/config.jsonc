@@ -105,7 +105,8 @@
       "token_refresh": 150,
       "sign_in_sign_ups": 30,
       "token_verifications": 30,
-      "web3": 30
+      "web3": 30,
+      "email_sent": 30
     },
     // "captcha": {
     //   "enabled": true,

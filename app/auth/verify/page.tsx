@@ -34,7 +34,7 @@ export default function Page() {
     try {
       const { error } = await supabase.auth.verifyOtp({ email, token, type })
       if (error) throw error
-      router.push(type == "recovery" ? `/auth/update-password?email={email}` : "/")
+      router.push(type == "recovery" ? `/auth/update-password?email=${email}` : "/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
     } finally {
