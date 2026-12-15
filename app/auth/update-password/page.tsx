@@ -5,26 +5,14 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { SubmitEvent, useEffect, useState } from "react"
+import { SubmitEvent, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 export default function Page() {
   const router = useRouter()
-  const [email, setEmail] = useState<string | null>(null)
   const [password, setPassword] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-
-  useEffect(() => {
-    createClient()
-      .auth.getUser()
-      .then(({ data }) => {
-        if (data.user) setEmail(data.user.email ?? "")
-        else router.replace("/auth/sign-in")
-      })
-  }, [router])
-
-  if (email === null) return null
 
   const handleUpdatePassword = async (event: SubmitEvent) => {
     event.preventDefault()
@@ -46,7 +34,7 @@ export default function Page() {
     <Card className="w-full max-w-sm mx-auto">
       <CardHeader>
         <CardTitle className="font-medium text-lg tracking-normal">Reset Your Password</CardTitle>
-        <CardDescription>Set a new password for {email}.</CardDescription>
+        <CardDescription>Set a new password for your account.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleUpdatePassword}>

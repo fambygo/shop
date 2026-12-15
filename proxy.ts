@@ -2,8 +2,6 @@ import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 import { url, key } from "./lib/supabase/creds"
 
-const OPEN_AUTH_PATHS = ["/auth/verify", "/auth/update-password"]
-
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })
 
@@ -20,12 +18,18 @@ export async function proxy(request: NextRequest) {
 
   const { data } = await supabase.auth.getClaims()
 
-  if (data?.claims && !OPEN_AUTH_PATHS.includes(request.nextUrl.pathname)) {
-    const redirect = NextResponse.redirect(new URL("/", request.url))
+  const { pathname } = request.nextUrl
+  const loggedIn = !!data?.claims
+  const needsLogin = pathname === "/auth/update-password" || pathname.startsWith("/account")
+  const guestOnly = pathname.startsWith("/auth/") && !needsLogin && pathname !== "/auth/verify"
+  const target = loggedIn && guestOnly ? "/" : !loggedIn && needsLogin ? "/auth/sign-in" : null
+
+  if (target) {
+    const redirect = NextResponse.redirect(new URL(target, request.url))
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c))
     return redirect
   }
   return response
 }
 
-export const config = { matcher: ["/auth/:path*"] }
+export const config = { matcher: ["/auth/:path*", "/account/:path*"] }
