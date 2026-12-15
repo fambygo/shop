@@ -19,7 +19,7 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <Header />
           <main className="p-2.5">{children}</main>
-          <Toaster swipeDirections={["bottom", "left", "right", "top"]} />
+          <Toaster position="top-center" swipeDirections={["left", "right", "top"]} />
         </ThemeProvider>
       </body>
     </html>
