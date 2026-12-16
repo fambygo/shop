@@ -30,10 +30,5 @@ export function ActiveToggle({ id, name, active: initialActive }: { id: string; 
     }
   }
 
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-10 text-right text-sm text-muted-foreground">{active ? "Active" : "Draft"}</span>
-      <Switch checked={active} onCheckedChange={toggle} disabled={isLoading} aria-label={`${name} active`} />
-    </div>
-  )
+  return <Switch checked={active} onCheckedChange={toggle} disabled={isLoading} aria-label={`${name} active`} />
 }
