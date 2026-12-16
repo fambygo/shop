@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation"
 import { type User } from "@supabase/supabase-js"
 import { Button } from "@/components/ui/button"
 import { useEffect, useRef, useState } from "react"
-import { ShieldUser, UserRound } from "lucide-react"
 import Link from "next/link"
 
 export function HeaderButton({ initialUser, initialIsAdmin }: { initialUser: User | null; initialIsAdmin: boolean }) {
@@ -73,12 +72,12 @@ export function HeaderButton({ initialUser, initialIsAdmin }: { initialUser: Use
     return (
       <div className="flex items-center gap-2.5">
         {isAdmin && (
-          <Button size="icon" nativeButton={false} render={<Link href="/admin" aria-label="Admin" />}>
-            <ShieldUser />
+          <Button nativeButton={false} render={<Link href="/admin" />}>
+            Admin
           </Button>
         )}
-        <Button size="icon" nativeButton={false} render={<Link href="/account" aria-label="Account" />}>
-          <UserRound />
+        <Button nativeButton={false} render={<Link href="/account" />}>
+          Account
         </Button>
       </div>
     )
