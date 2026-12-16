@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { createClient } from "@/lib/supabase/client"
 import { Checkbox } from "@/components/ui/checkbox"
+import { Textarea } from "@/components/ui/textarea"
 import { Database } from "@/lib/supabase/database"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -152,13 +153,7 @@ export function ProductForm({ product }: { product?: Product }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="description">Description</FieldLabel>
-              <textarea
-                id="description"
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="min-h-20 w-full rounded-2xl border border-transparent bg-input/50 px-2.5 py-1.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-              />
+              <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} />
             </Field>
             <Field>
               <FieldLabel htmlFor="price">Price</FieldLabel>

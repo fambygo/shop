@@ -1,5 +1,6 @@
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { createClient } from "@/lib/supabase/server"
+import Link from "next/link"
 
 export default async function HomePage() {
   const supabase = await createClient()
@@ -20,14 +21,16 @@ export default async function HomePage() {
         const price = new Intl.NumberFormat("en-US", { style: "currency", currency: p.currency.toUpperCase() }).format(p.price / 100)
 
         return (
-          <Card key={p.id}>
-            {src && <img src={src} alt={p.name} className="aspect-square w-full object-cover" />}
-            <CardHeader>
-              <CardTitle>{p.name}</CardTitle>
-              {p.description && <CardDescription className="line-clamp-2">{p.description}</CardDescription>}
-            </CardHeader>
-            <CardFooter className="font-mono">{price}</CardFooter>
-          </Card>
+          <Link key={p.id} href={`/product/${p.id}`}>
+            <Card>
+              {src && <img src={src} alt={p.name} className="aspect-square w-full object-cover" />}
+              <CardHeader>
+                <CardTitle>{p.name}</CardTitle>
+                {p.description && <CardDescription className="line-clamp-2">{p.description}</CardDescription>}
+              </CardHeader>
+              <CardFooter className="font-mono">{price}</CardFooter>
+            </Card>
+          </Link>
         )
       })}
     </div>

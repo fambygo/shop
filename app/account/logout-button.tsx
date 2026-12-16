@@ -13,6 +13,7 @@ import { toast } from "sonner"
 export function LogoutButton() {
   const router = useRouter()
   const [scope, setScope] = useState<SignOutScope>("local")
+  const where = scope === "local" ? "this device" : scope === "others" ? "other devices" : "all devices"
 
   const logout = async () => {
     const supabase = createClient()
@@ -21,7 +22,7 @@ export function LogoutButton() {
       toast.error(error.message)
       return
     }
-    toast.success("Signed out")
+    toast.success(`Signed out from ${where}`)
     router.push("/")
   }
 
@@ -31,7 +32,7 @@ export function LogoutButton() {
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-          <AlertDialogDescription>You'll be signed out from {scope === "local" ? "this device" : scope === "others" ? "other devices" : "all devices"}.</AlertDialogDescription>
+          <AlertDialogDescription>You'll be signed out from {where}.</AlertDialogDescription>
         </AlertDialogHeader>
         <FieldGroup>
           <Field orientation="horizontal">
