@@ -5,10 +5,12 @@ import { usePathname, useRouter } from "next/navigation"
 import { type User } from "@supabase/supabase-js"
 import { Button } from "@/components/ui/button"
 import { useEffect, useRef, useState } from "react"
+import { ShieldUser, UserRound } from "lucide-react"
 import Link from "next/link"
 
-export function HeaderButton({ initialUser }: { initialUser: User | null }) {
+export function HeaderButton({ initialUser, initialIsAdmin }: { initialUser: User | null; initialIsAdmin: boolean }) {
   const [user, setUser] = useState(initialUser)
+  const [isAdmin, setIsAdmin] = useState(initialIsAdmin)
   const wasLoggedIn = useRef(!!initialUser)
   const pathname = usePathname()
   const router = useRouter()
@@ -26,6 +28,8 @@ export function HeaderButton({ initialUser }: { initialUser: User | null }) {
       const { data, error } = await supabase.auth.getUser()
       if (data.user) {
         setUser(data.user)
+        const { data: admin } = await supabase.rpc("is_admin")
+        setIsAdmin(admin === true)
         return
       }
       if (!error) return
@@ -35,6 +39,7 @@ export function HeaderButton({ initialUser }: { initialUser: User | null }) {
         const had = wasLoggedIn.current
         if (revoked) await supabase.auth.signOut({ scope: "local" })
         setUser(null)
+        setIsAdmin(false)
         if (had) router.refresh()
       }
     }
@@ -42,8 +47,10 @@ export function HeaderButton({ initialUser }: { initialUser: User | null }) {
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") setUser(null)
-      else setTimeout(verify, 0)
+      if (event === "SIGNED_OUT") {
+        setUser(null)
+        setIsAdmin(false)
+      } else setTimeout(verify, 0)
     })
 
     const onVisible = () => {
@@ -62,6 +69,18 @@ export function HeaderButton({ initialUser }: { initialUser: User | null }) {
     if (user && guestOnly) router.replace("/")
   }, [user, pathname, router])
 
-  if (user) return <Button nativeButton={false} render={<Link href="/account" />}>Account</Button>
+  if (user)
+    return (
+      <div className="flex items-center gap-2.5">
+        {isAdmin && (
+          <Button size="icon" nativeButton={false} render={<Link href="/admin" aria-label="Admin" />}>
+            <ShieldUser />
+          </Button>
+        )}
+        <Button size="icon" nativeButton={false} render={<Link href="/account" aria-label="Account" />}>
+          <UserRound />
+        </Button>
+      </div>
+    )
   else return <Button nativeButton={false} render={<Link href="/auth/sign-in" />}>Sign in</Button>
 }
