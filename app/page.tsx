@@ -6,7 +6,7 @@ export default async function HomePage() {
   const supabase = await createClient()
   const { data: products } = await supabase
     .from("products")
-    .select("id, name, description, price, currency, image, updated_at")
+    .select("id, slug, name, description, price, currency, image, updated_at")
     .eq("active", true)
     .order("created_at", { ascending: false })
 
@@ -21,7 +21,7 @@ export default async function HomePage() {
         const price = new Intl.NumberFormat("en-US", { style: "currency", currency: p.currency.toUpperCase() }).format(p.price / 100)
 
         return (
-          <Link key={p.id} href={`/product/${p.id}`}>
+          <Link key={p.id} href={`/product/${p.slug}`}>
             <Card>
               {src && <img src={src} alt={p.name} className="aspect-square w-full object-cover" />}
               <CardHeader>
