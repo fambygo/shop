@@ -1,5 +1,6 @@
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { createClient } from "@/lib/supabase/server"
+import { formatPrice } from "@/lib/format"
 import { notFound } from "next/navigation"
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -10,7 +11,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!p) notFound()
 
   const src = p.image ? `${supabase.storage.from("products").getPublicUrl(p.image).data.publicUrl}?v=${encodeURIComponent(p.updated_at)}` : null
-  const price = new Intl.NumberFormat("en-US", { style: "currency", currency: p.currency.toUpperCase() }).format(p.price / 100)
 
   return (
     <Card className="w-full max-w-sm mx-auto">
@@ -20,7 +20,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         {!p.active && <CardDescription>Draft: only admins can see this page</CardDescription>}
         {p.description && <CardDescription className="whitespace-pre-line">{p.description}</CardDescription>}
       </CardHeader>
-      <CardFooter className="font-mono">{price}</CardFooter>
+      <CardFooter className="font-mono">{formatPrice(p.price, p.currency)}</CardFooter>
     </Card>
   )
 }

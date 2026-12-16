@@ -1,5 +1,7 @@
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
 import { createClient } from "@/lib/supabase/server"
+import { ActiveToggle } from "./active-toggle"
+import { formatPrice } from "@/lib/format"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 
@@ -18,16 +20,17 @@ export default async function AdminProductsPage() {
       </Button>
       {error && <p className="text-sm text-destructive">Couldn&apos;t load products: {error.message}</p>}
       {products?.map((p) => (
-        <Link key={p.id} href={`/admin/products/${p.id}`}>
-          <Card>
-            <CardHeader>
-              <CardTitle>{p.name}</CardTitle>
-              <CardDescription>
-                {p.slug} · {new Intl.NumberFormat("en-US", { style: "currency", currency: p.currency.toUpperCase() }).format(p.price / 100)} · {p.active ? "Active" : "Draft"}
+        <Card key={p.id} className="[--card-spacing:--spacing(3)]">
+          <CardContent className="flex items-center justify-between gap-2.5">
+            <Link href={`/admin/products/${p.id}`} className="min-w-0 flex-1">
+              <CardTitle className="truncate">{p.name}</CardTitle>
+              <CardDescription className="truncate">
+                {p.slug} · {formatPrice(p.price, p.currency)}
               </CardDescription>
-            </CardHeader>
-          </Card>
-        </Link>
+            </Link>
+            <ActiveToggle id={p.id} name={p.name} active={p.active} />
+          </CardContent>
+        </Card>
       ))}
       {products && !products.length && <p className="text-sm text-muted-foreground">No products yet.</p>}
     </div>

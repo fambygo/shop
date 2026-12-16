@@ -4,13 +4,13 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { createClient } from "@/lib/supabase/client"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
 import { Database } from "@/lib/supabase/database"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { SubmitEvent, useState } from "react"
 import { useRouter } from "next/navigation"
+import { messageOf } from "@/lib/error"
 import { toWebp } from "@/lib/image"
 import { toast } from "sonner"
 
@@ -23,12 +23,6 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
 
-const messageOf = (error: unknown) => {
-  if (error instanceof Error) return error.message
-  if (typeof error === "object" && error && "message" in error) return String(error.message)
-  return "An error occurred"
-}
-
 export function ProductForm({ product }: { product?: Product }) {
   const router = useRouter()
   const [name, setName] = useState(product?.name ?? "")
@@ -36,8 +30,7 @@ export function ProductForm({ product }: { product?: Product }) {
   const [slugEdited, setSlugEdited] = useState(!!product)
   const [description, setDescription] = useState(product?.description ?? "")
   const [price, setPrice] = useState(product ? (product.price / 100).toFixed(2) : "")
-  const [currency, setCurrency] = useState(product?.currency ?? "usd")
-  const [active, setActive] = useState(product?.active ?? false)
+  const [currency, setCurrency] = useState(product?.currency ?? "bdt")
   const [file, setFile] = useState<File | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -55,7 +48,7 @@ export function ProductForm({ product }: { product?: Product }) {
 
       const id = product?.id ?? crypto.randomUUID()
       const path = `${id}.webp`
-      const fields = { slug: slug.trim(), name: name.trim(), description: description.trim() || null, price: cents, currency: currency.trim().toLowerCase(), active }
+      const fields = { slug: slug.trim(), name: name.trim(), description: description.trim() || null, price: cents, currency: currency.trim().toLowerCase() }
       const blob = file ? await toWebp(file) : null
 
       if (product) {
@@ -72,6 +65,7 @@ export function ProductForm({ product }: { product?: Product }) {
         if (!data.length) throw new Error("Product not found or not allowed")
         toast.success("Product saved")
       } else {
+        // New products start as drafts (database default); activate them from the products list
         const { error } = await supabase.from("products").insert({ id, ...fields, image: blob ? path : null })
         if (error) throw error
         if (blob) {
@@ -81,7 +75,7 @@ export function ProductForm({ product }: { product?: Product }) {
             throw uploadError
           }
         }
-        toast.success("Product created")
+        toast.success("Product created as a draft")
       }
 
       router.push("/admin/products")
@@ -120,7 +114,7 @@ export function ProductForm({ product }: { product?: Product }) {
     <Card className="w-full max-w-sm mx-auto">
       <CardHeader>
         <CardTitle className="font-medium text-lg tracking-normal">{product ? "Edit product" : "New product"}</CardTitle>
-        <CardDescription>{product ? "Changes are visible on the shop once it's active" : "Products start as drafts until you activate them"}</CardDescription>
+        <CardDescription>{product ? "Switch it between active and draft from the products list" : "New products start as drafts. Activate them from the products list."}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit}>
@@ -150,6 +144,7 @@ export function ProductForm({ product }: { product?: Product }) {
                   setSlugEdited(true)
                 }}
               />
+              <FieldDescription>Used in the public link: /product/{slug || "your-slug"}</FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="description">Description</FieldLabel>
@@ -162,17 +157,13 @@ export function ProductForm({ product }: { product?: Product }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="currency">Currency</FieldLabel>
-              <Input id="currency" required maxLength={3} pattern="[a-zA-Z]{3}" title="3-letter code, e.g. usd" value={currency} onChange={(e) => setCurrency(e.target.value)} />
+              <Input id="currency" required maxLength={3} pattern="[a-zA-Z]{3}" title="3-letter code, e.g. bdt" value={currency} onChange={(e) => setCurrency(e.target.value)} />
             </Field>
             <Field>
               <FieldLabel htmlFor="image">Image</FieldLabel>
               {currentImage && !file && <img src={currentImage} alt={product?.name} className="aspect-square w-24 rounded-2xl object-cover" />}
               <Input id="image" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               <FieldDescription>Converted to WebP automatically. Choosing a new file replaces the current one.</FieldDescription>
-            </Field>
-            <Field orientation="horizontal">
-              <Checkbox id="active" checked={active} onCheckedChange={setActive} />
-              <FieldLabel htmlFor="active">Active (visible on the shop)</FieldLabel>
             </Field>
             <Field>
               <Button type="submit" disabled={isLoading}>
