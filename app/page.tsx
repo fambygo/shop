@@ -16,9 +16,7 @@ export default async function HomePage() {
   return (
     <div className="grid auto-rows-fr grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4">
       {products.map((p) => {
-        const src = p.image
-          ? `${supabase.storage.from("products").getPublicUrl(p.image).data.publicUrl}?v=${encodeURIComponent(p.updated_at)}`
-          : null
+        const src = p.image ? `${supabase.storage.from("products").getPublicUrl(p.image).data.publicUrl}?${new Date(p.updated_at).getTime()}` : null
 
         return (
           <Link key={p.id} href={`/product/${p.slug}`} className="block h-full">

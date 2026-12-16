@@ -10,7 +10,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { data: p } = await supabase.from("products").select("id, name, description, price, currency, image, updated_at").eq("slug", slug).eq("active", true).maybeSingle()
   if (!p) notFound()
 
-  const src = p.image ? `${supabase.storage.from("products").getPublicUrl(p.image).data.publicUrl}?v=${encodeURIComponent(p.updated_at)}` : null
+  const src = p.image ? `${supabase.storage.from("products").getPublicUrl(p.image).data.publicUrl}?${new Date(p.updated_at).getTime()}` : null
 
   return (
     <Card className="w-full max-w-sm mx-auto">

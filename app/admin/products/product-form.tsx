@@ -32,9 +32,17 @@ export function ProductForm({ product }: { product?: Product }) {
   const [price, setPrice] = useState(product ? (product.price / 100).toFixed(2) : "")
   const [currency, setCurrency] = useState(product?.currency ?? "bdt")
   const [file, setFile] = useState<File | null>(null)
+  const [preview, setPreview] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
-  const currentImage = product?.image ? `${createClient().storage.from("products").getPublicUrl(product.image).data.publicUrl}?v=${encodeURIComponent(product.updated_at)}` : null
+  const currentImage = product?.image ? `${createClient().storage.from("products").getPublicUrl(product.image).data.publicUrl}?${new Date(product.updated_at).getTime()}` : null
+  const shownImage = preview ?? currentImage
+
+  const handleFile = (next: File | null) => {
+    if (preview) URL.revokeObjectURL(preview)
+    setFile(next)
+    setPreview(next ? URL.createObjectURL(next) : null)
+  }
 
   const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
@@ -161,9 +169,14 @@ export function ProductForm({ product }: { product?: Product }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="image">Image</FieldLabel>
-              {currentImage && !file && <img src={currentImage} alt={product?.name} className="aspect-square w-24 rounded-2xl object-cover" />}
-              <Input id="image" type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-              <FieldDescription>Converted to WebP automatically. Choosing a new file replaces the current one.</FieldDescription>
+              <label
+                htmlFor="image"
+                className="flex aspect-square w-32 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-3 border-border bg-input text-sm text-muted-foreground shadow-xs has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-ring"
+              >
+                {shownImage ? <img src={shownImage} alt={name || "Product image"} className="size-full object-cover" /> : <span>Choose image</span>}
+                <input id="image" type="file" accept="image/*" className="sr-only" onChange={(e) => handleFile(e.target.files?.[0] ?? null)} />
+              </label>
+              <FieldDescription>Tap to {shownImage ? "replace" : "choose"}. Converted to WebP automatically.</FieldDescription>
             </Field>
             <Field>
               <Button type="submit" disabled={isLoading}>
