@@ -27,10 +27,9 @@ export function ProductForm({ product }: { product?: Product }) {
   const router = useRouter()
   const [name, setName] = useState(product?.name ?? "")
   const [slug, setSlug] = useState(product?.slug ?? "")
-  const [slugEdited, setSlugEdited] = useState(!!product)
+  const [slugEdited, setSlugEdited] = useState(false)
   const [description, setDescription] = useState(product?.description ?? "")
   const [price, setPrice] = useState(product ? (product.price / 100).toFixed(2) : "")
-  const [currency, setCurrency] = useState(product?.currency ?? "bdt")
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -56,10 +55,11 @@ export function ProductForm({ product }: { product?: Product }) {
 
       const id = product?.id ?? crypto.randomUUID()
       const path = `${id}.webp`
-      const fields = { slug: slug.trim(), name: name.trim(), description: description.trim() || null, price: cents, currency: currency.trim().toLowerCase() }
+      const fields = { name: name.trim(), description: description.trim() || null, price: cents }
       const blob = file ? await toWebp(file) : null
 
       if (product) {
+        // The slug is never sent on update: it can only be set when the product is created
         if (blob) {
           const { error } = await supabase.storage.from("products").upload(path, blob, { upsert: true, contentType: "image/webp" })
           if (error) throw error
@@ -74,7 +74,7 @@ export function ProductForm({ product }: { product?: Product }) {
         toast.success("Product saved")
       } else {
         // New products start as drafts (database default); activate them from the products list
-        const { error } = await supabase.from("products").insert({ id, ...fields, image: blob ? path : null })
+        const { error } = await supabase.from("products").insert({ id, slug: slug.trim(), ...fields, image: blob ? path : null })
         if (error) throw error
         if (blob) {
           const { error: uploadError } = await supabase.storage.from("products").upload(path, blob, { upsert: true, contentType: "image/webp" })
@@ -135,7 +135,7 @@ export function ProductForm({ product }: { product?: Product }) {
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value)
-                  if (!slugEdited) setSlug(slugify(e.target.value))
+                  if (!product && !slugEdited) setSlug(slugify(e.target.value))
                 }}
               />
             </Field>
@@ -144,6 +144,7 @@ export function ProductForm({ product }: { product?: Product }) {
               <Input
                 id="slug"
                 required
+                readOnly={!!product}
                 pattern="[a-z0-9]+(-[a-z0-9]+)*"
                 title="Lowercase letters, numbers and single dashes"
                 value={slug}
@@ -152,20 +153,17 @@ export function ProductForm({ product }: { product?: Product }) {
                   setSlugEdited(true)
                 }}
               />
-              <FieldDescription>Used in the public link: /product/{slug || "your-slug"}</FieldDescription>
+              <FieldDescription>Public link: /product/{slug || "your-slug"}</FieldDescription>
+              <FieldDescription className="text-destructive">{product ? "The slug can't be changed." : "Warning: the slug can't be changed after the product is created."}</FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="description">Description</FieldLabel>
               <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} />
             </Field>
             <Field>
-              <FieldLabel htmlFor="price">Price</FieldLabel>
+              <FieldLabel htmlFor="price">Price (USD)</FieldLabel>
               <Input id="price" type="number" inputMode="decimal" step="0.01" min="0" required value={price} onChange={(e) => setPrice(e.target.value)} />
-              <FieldDescription>In whole units, e.g. 9.99. Stored in cents.</FieldDescription>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="currency">Currency</FieldLabel>
-              <Input id="currency" required maxLength={3} pattern="[a-zA-Z]{3}" title="3-letter code, e.g. bdt" value={currency} onChange={(e) => setCurrency(e.target.value)} />
+              <FieldDescription>In dollars, e.g. 9.99. Stored in cents.</FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="image">Image</FieldLabel>

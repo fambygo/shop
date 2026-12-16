@@ -7,7 +7,7 @@ import Link from "next/link"
 
 export default async function AdminProductsPage() {
   const supabase = await createClient()
-  const { data: products, error } = await supabase.from("products").select("id, name, slug, price, currency, active").order("created_at", { ascending: false })
+  const { data: products, error } = await supabase.from("products").select("id, name, slug, price, active").order("created_at", { ascending: false })
 
   return (
     <div className="w-full max-w-sm flex flex-col mx-auto gap-2.5">
@@ -25,7 +25,7 @@ export default async function AdminProductsPage() {
             <Link href={`/admin/products/${p.id}`} className="min-w-0 flex-1">
               <CardTitle className="truncate">{p.name}</CardTitle>
               <CardDescription className="truncate">
-                {p.slug} · {formatPrice(p.price, p.currency)}
+                {p.slug} · {formatPrice(p.price)}
               </CardDescription>
             </Link>
             <ActiveToggle id={p.id} name={p.name} active={p.active} />

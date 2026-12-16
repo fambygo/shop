@@ -7,7 +7,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params
   const supabase = await createClient()
   // Drafts are 404 for everyone here, admins included (RLS alone would let admins through)
-  const { data: p } = await supabase.from("products").select("id, name, description, price, currency, image, updated_at").eq("slug", slug).eq("active", true).maybeSingle()
+  const { data: p } = await supabase.from("products").select("id, name, description, price, image, updated_at").eq("slug", slug).eq("active", true).maybeSingle()
   if (!p) notFound()
 
   const src = p.image ? `${supabase.storage.from("products").getPublicUrl(p.image).data.publicUrl}?${new Date(p.updated_at).getTime()}` : null
@@ -19,7 +19,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <CardTitle>{p.name}</CardTitle>
         {p.description && <CardDescription className="whitespace-pre-line">{p.description}</CardDescription>}
       </CardHeader>
-      <CardFooter className="font-mono">{formatPrice(p.price, p.currency)}</CardFooter>
+      <CardFooter className="font-mono">{formatPrice(p.price)}</CardFooter>
     </Card>
   )
 }

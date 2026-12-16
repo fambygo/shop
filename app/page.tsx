@@ -7,7 +7,7 @@ export default async function HomePage() {
   const supabase = await createClient()
   const { data: products } = await supabase
     .from("products")
-    .select("id, slug, name, description, price, currency, image, updated_at")
+    .select("id, slug, name, description, price, image, updated_at")
     .eq("active", true)
     .order("created_at", { ascending: false })
 
@@ -26,7 +26,7 @@ export default async function HomePage() {
                 <CardTitle className="line-clamp-2">{p.name}</CardTitle>
                 {p.description && <CardDescription className="line-clamp-2">{p.description}</CardDescription>}
               </CardHeader>
-              <CardFooter className="mt-auto font-mono">{formatPrice(p.price, p.currency)}</CardFooter>
+              <CardFooter className="mt-auto font-mono">{formatPrice(p.price)}</CardFooter>
             </Card>
           </Link>
         )
