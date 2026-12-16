@@ -21,25 +21,26 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const loggedIn = !!data?.claims
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/")
-  const needsLogin = pathname === "/auth/update-password" || pathname.startsWith("/account") || isAdminRoute
+  const needsLogin = pathname === "/auth/update-password" || pathname.startsWith("/account")
   const guestOnly = pathname.startsWith("/auth/") && !needsLogin && pathname !== "/auth/verify"
-  let target = loggedIn && guestOnly ? "/" : !loggedIn && needsLogin ? "/auth/sign-in" : null
-
-  // Admin routes: verify the session with the auth server (catches revoked sessions), then check the admins table
-  if (!target && isAdminRoute) {
-    const { data: userData } = await supabase.auth.getUser()
-    if (!userData.user) {
-      target = "/auth/sign-in"
-    } else {
-      const { data: isAdmin } = await supabase.rpc("is_admin")
-      if (isAdmin !== true) target = "/"
-    }
-  }
+  const target = loggedIn && guestOnly ? "/" : !loggedIn && needsLogin ? "/auth/sign-in" : null
 
   if (target) {
     const redirect = NextResponse.redirect(new URL(target, request.url))
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c))
     return redirect
+  }
+
+  // Admin routes: guests and non-admins get a 404. Verify the session with the auth server (catches
+  // revoked sessions), then check the admins table.
+  if (isAdminRoute) {
+    const { data: userData } = await supabase.auth.getUser()
+    const isAdmin = userData.user ? (await supabase.rpc("is_admin")).data === true : false
+    if (!isAdmin) {
+      const notFound = NextResponse.rewrite(new URL("/__not-found", request.url))
+      response.cookies.getAll().forEach((c) => notFound.cookies.set(c))
+      return notFound
+    }
   }
   return response
 }
