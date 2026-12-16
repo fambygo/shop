@@ -20,9 +20,21 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl
   const loggedIn = !!data?.claims
-  const needsLogin = pathname === "/auth/update-password" || pathname.startsWith("/account")
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/")
+  const needsLogin = pathname === "/auth/update-password" || pathname.startsWith("/account") || isAdminRoute
   const guestOnly = pathname.startsWith("/auth/") && !needsLogin && pathname !== "/auth/verify"
-  const target = loggedIn && guestOnly ? "/" : !loggedIn && needsLogin ? "/auth/sign-in" : null
+  let target = loggedIn && guestOnly ? "/" : !loggedIn && needsLogin ? "/auth/sign-in" : null
+
+  // Admin routes: verify the session with the auth server (catches revoked sessions), then check the admins table
+  if (!target && isAdminRoute) {
+    const { data: userData } = await supabase.auth.getUser()
+    if (!userData.user) {
+      target = "/auth/sign-in"
+    } else {
+      const { data: isAdmin } = await supabase.rpc("is_admin")
+      if (isAdmin !== true) target = "/"
+    }
+  }
 
   if (target) {
     const redirect = NextResponse.redirect(new URL(target, request.url))
@@ -32,4 +44,4 @@ export async function proxy(request: NextRequest) {
   return response
 }
 
-export const config = { matcher: ["/auth/:path*", "/account/:path*"] }
+export const config = { matcher: ["/auth/:path*", "/account/:path*", "/admin/:path*"] }
