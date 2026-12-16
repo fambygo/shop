@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { toast } from "sonner"
 
 export function LogoutButton() {
   const router = useRouter()
@@ -16,7 +17,11 @@ export function LogoutButton() {
   const logout = async () => {
     const supabase = createClient()
     const { error } = await supabase.auth.signOut({ scope })
-    if (error) return
+    if (error) {
+      toast.error(error.message)
+      return
+    }
+    toast.success("Signed out")
     router.push("/")
   }
 
