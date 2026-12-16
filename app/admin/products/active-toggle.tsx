@@ -1,8 +1,8 @@
 "use client"
 
 import { createClient } from "@/lib/supabase/client"
-import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
+import { Switch } from "@/components/ui/switch"
 import { messageOf } from "@/lib/error"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -12,9 +12,8 @@ export function ActiveToggle({ id, name, active: initialActive }: { id: string; 
   const [active, setActive] = useState(initialActive)
   const [isLoading, setIsLoading] = useState(false)
 
-  const toggle = async () => {
+  const toggle = async (next: boolean) => {
     const supabase = createClient()
-    const next = !active
     setIsLoading(true)
 
     try {
@@ -32,8 +31,9 @@ export function ActiveToggle({ id, name, active: initialActive }: { id: string; 
   }
 
   return (
-    <Button size="sm" variant={active ? "default" : "outline"} aria-pressed={active} disabled={isLoading} onClick={toggle} className="w-16">
-      {active ? "Active" : "Draft"}
-    </Button>
+    <div className="flex items-center gap-2">
+      <span className="w-10 text-right text-sm text-muted-foreground">{active ? "Active" : "Draft"}</span>
+      <Switch checked={active} onCheckedChange={toggle} disabled={isLoading} aria-label={`${name} active`} />
+    </div>
   )
 }
