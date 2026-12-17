@@ -1,4 +1,5 @@
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { ProductBuy } from "@/components/product-buy"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
 import { notFound } from "next/navigation"
@@ -19,7 +20,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <CardTitle>{p.name}</CardTitle>
         {p.description && <CardDescription className="whitespace-pre-line">{p.description}</CardDescription>}
       </CardHeader>
-      <CardFooter className="font-mono">{formatPrice(p.price)}</CardFooter>
+      <CardFooter className="flex-col items-stretch gap-3 font-mono">
+        <span>{formatPrice(p.price)}</span>
+        <ProductBuy name={p.name} price={p.price} />
+      </CardFooter>
     </Card>
   )
 }
