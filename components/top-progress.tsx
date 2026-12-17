@@ -1,0 +1,73 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState } from "react"
+import { usePathname } from "next/navigation"
+
+const SAFETY_MS = 10000
+
+// NProgress-style top bar. A click on an internal link starts it, it trickles toward 90%,
+// and it finishes when the pathname changes (or after a safety timeout).
+export function TopProgress() {
+  const pathname = usePathname()
+  const [progress, setProgress] = useState(0)
+  const [visible, setVisible] = useState(false)
+  const active = useRef(false)
+  const timers = useRef<{ trickle?: ReturnType<typeof setInterval>; safety?: ReturnType<typeof setTimeout>; fade?: ReturnType<typeof setTimeout>; reset?: ReturnType<typeof setTimeout> }>({})
+
+  const clearTimers = useCallback(() => {
+    const t = timers.current
+    clearInterval(t.trickle)
+    clearTimeout(t.safety)
+    clearTimeout(t.fade)
+    clearTimeout(t.reset)
+  }, [])
+
+  const done = useCallback(() => {
+    if (!active.current) return
+    active.current = false
+    clearTimers()
+    setProgress(100)
+    timers.current.fade = setTimeout(() => {
+      setVisible(false)
+      timers.current.reset = setTimeout(() => setProgress(0), 250)
+    }, 200)
+  }, [clearTimers])
+
+  const start = useCallback(() => {
+    if (active.current) return
+    active.current = true
+    clearTimers()
+    setVisible(true)
+    setProgress(10)
+    timers.current.trickle = setInterval(() => setProgress((p) => p + (90 - p) * 0.1), 250)
+    timers.current.safety = setTimeout(done, SAFETY_MS)
+  }, [clearTimers, done])
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      if (!(e.target instanceof Element)) return
+      const a = e.target.closest("a")
+      if (!a || !a.href || a.hasAttribute("download") || (a.target && a.target !== "_self")) return
+      const url = new URL(a.href, window.location.href)
+      if (url.origin !== window.location.origin) return
+      // Same page (or hash-only): no navigation happens, so the bar would never finish
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return
+      start()
+    }
+    document.addEventListener("click", onClick)
+    return () => document.removeEventListener("click", onClick)
+  }, [start])
+
+  useEffect(() => {
+    done()
+  }, [pathname, done])
+
+  useEffect(() => clearTimers, [clearTimers])
+
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-1.5 transition-opacity duration-200" style={{ opacity: visible ? 1 : 0 }}>
+      <div className="h-full border-y-2 border-r-2 bg-primary" style={{ width: `${progress}%`, transition: progress === 0 ? "none" : "width 250ms linear" }} />
+    </div>
+  )
+}
