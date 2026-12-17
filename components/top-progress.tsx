@@ -51,13 +51,21 @@ export function TopProgress() {
       if (!a || !a.href || a.hasAttribute("download") || (a.target && a.target !== "_self")) return
       const url = new URL(a.href, window.location.href)
       if (url.origin !== window.location.origin) return
-      // Same page (or hash-only): no navigation happens, so the bar would never finish
-      if (url.pathname === window.location.pathname && url.search === window.location.search) return
+      // A link to the page we're on cancels any navigation still loading, so no path change will ever finish the bar
+      if (url.pathname === window.location.pathname && url.search === window.location.search) {
+        done()
+        return
+      }
       start()
     }
     document.addEventListener("click", onClick)
-    return () => document.removeEventListener("click", onClick)
-  }, [start])
+    // Back/forward can also cancel a pending navigation without changing the path
+    window.addEventListener("popstate", done)
+    return () => {
+      document.removeEventListener("click", onClick)
+      window.removeEventListener("popstate", done)
+    }
+  }, [start, done])
 
   useEffect(() => {
     done()
@@ -66,8 +74,8 @@ export function TopProgress() {
   useEffect(() => clearTimers, [clearTimers])
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-1.5 transition-opacity duration-200" style={{ opacity: visible ? 1 : 0 }}>
-      <div className="h-full border-y-2 border-r-2 bg-primary" style={{ width: `${progress}%`, transition: progress === 0 ? "none" : "width 250ms linear" }} />
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-1 transition-opacity duration-200" style={{ opacity: visible ? 1 : 0 }}>
+      <div className="h-full border-y border-r bg-primary" style={{ width: `${progress}%`, transition: progress === 0 ? "none" : "width 250ms linear" }} />
     </div>
   )
 }
