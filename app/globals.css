@@ -177,6 +177,14 @@
   }
   html {
     @apply font-sans;
+    /* No text selection anywhere, except where people type (see next rule). */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
   }
   /* Guide: loud headings, calm body copy. */
   h1,
@@ -462,6 +470,29 @@
 [data-slot="avatar"] {
   border: var(--nb-border-thin) solid var(--border);
   box-shadow: var(--nb-offset-xs) var(--nb-shadow-color);
+}
+
+/* ---- E2. Button group: one joined block (shared edges, one shadow) -------- */
+[data-slot="button-group"] {
+  box-shadow: var(--nb-offset-sm) var(--nb-shadow-color);
+}
+[data-slot="button-group"] > [data-slot="button"],
+[data-slot="button-group"] > [data-slot="button"]:hover,
+[data-slot="button-group"] > [data-slot="button"]:active {
+  box-shadow: none;
+  translate: none;
+}
+[data-slot="button-group"] > [data-slot="button-group-text"] {
+  border: var(--nb-border) solid var(--border);
+  font-weight: 700;
+}
+/* The unlayered 3px borders beat the group's `border-l-0` / `border-t-0`,
+   so neighbours overlap by one border width instead. */
+[data-slot="button-group"]:not([data-orientation="vertical"]) > [data-slot]:not(:first-child) {
+  margin-inline-start: calc(var(--nb-border) * -1);
+}
+[data-slot="button-group"][data-orientation="vertical"] > [data-slot]:not(:first-child) {
+  margin-block-start: calc(var(--nb-border) * -1);
 }
 
 /* ---- F. Tabs ------------------------------------------------------------- */
