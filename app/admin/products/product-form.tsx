@@ -1,6 +1,7 @@
 "use client"
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
+import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { createClient } from "@/lib/supabase/client"
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { SubmitEvent, useState } from "react"
 import { useRouter } from "next/navigation"
+import { ImageIcon } from "lucide-react"
 import { messageOf } from "@/lib/error"
 import { toWebp } from "@/lib/image"
 import { toast } from "sonner"
@@ -22,6 +24,8 @@ const slugify = (value: string) =>
     .normalize("NFKD")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
+
+const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`)
 
 export function ProductForm({ product }: { product?: Product }) {
   const router = useRouter()
@@ -167,13 +171,15 @@ export function ProductForm({ product }: { product?: Product }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="image">Image</FieldLabel>
-              <label
-                htmlFor="image"
-                className="flex aspect-square w-32 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-3 border-border bg-input text-sm text-muted-foreground shadow-xs has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-ring"
-              >
-                {shownImage ? <img src={shownImage} alt={name || "Product image"} className="size-full object-cover" /> : <span>Choose image</span>}
+              <Attachment state={shownImage ? "done" : "idle"} orientation="vertical">
+                <AttachmentMedia variant={shownImage ? "image" : "icon"}>{shownImage ? <img src={shownImage} alt={name || "Product image"} /> : <ImageIcon />}</AttachmentMedia>
+                <AttachmentContent>
+                  <AttachmentTitle>{file ? file.name : shownImage ? "Current image" : "No image"}</AttachmentTitle>
+                  <AttachmentDescription>{file ? formatSize(file.size) : shownImage ? "Saved" : "Empty"}</AttachmentDescription>
+                </AttachmentContent>
                 <input id="image" type="file" accept="image/*" className="sr-only" onChange={(e) => handleFile(e.target.files?.[0] ?? null)} />
-              </label>
+                <AttachmentTrigger render={<label htmlFor="image" className="cursor-pointer" />} />
+              </Attachment>
               <FieldDescription>Tap to {shownImage ? "replace" : "choose"}. Converted to WebP automatically.</FieldDescription>
             </Field>
             <Field>
