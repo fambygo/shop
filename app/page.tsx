@@ -2,6 +2,7 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/comp
 import { BuyButton } from "@/components/buy-button"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
+import { Image } from "@/components/image"
 import Link from "next/link"
 
 export default async function HomePage() {
@@ -21,7 +22,7 @@ export default async function HomePage() {
 
         return (
           <Card key={p.id} className="relative h-full [--card-spacing:--spacing(3)]">
-            {src && <img src={src} alt={p.name} className="aspect-square w-full object-cover" />}
+            {src && <Image src={src} alt={p.name} />}
             <CardHeader>
               <CardTitle className="line-clamp-2">
                 <Link href={`/product/${p.slug}`} className="after:absolute after:inset-0">

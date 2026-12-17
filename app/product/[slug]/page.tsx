@@ -2,6 +2,7 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/comp
 import { ProductBuy } from "@/components/product-buy"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
+import { Image } from "@/components/image"
 import { notFound } from "next/navigation"
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -15,7 +16,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <Card className="w-full max-w-sm mx-auto">
-      {src && <img src={src} alt={p.name} className="aspect-square w-full object-cover" />}
+      {src && <Image src={src} alt={p.name} loading="eager" />}
       <CardHeader>
         <CardTitle>{p.name}</CardTitle>
         {p.description && <CardDescription className="whitespace-pre-line">{p.description}</CardDescription>}
