@@ -1,5 +1,6 @@
 import { Inter, Space_Grotesk, Space_Mono, Syne } from "next/font/google"
 import { Toaster } from "@/components/ui/sonner"
+import { TopProgress } from "@/components/top-progress"
 import { Header } from "@/components/header"
 import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
@@ -17,6 +18,7 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
     <html lang="en" suppressHydrationWarning className={cn("font-sans", inter.variable, spaceGrotesk.variable, spaceMono.variable, syne.variable)}>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <TopProgress />
           <Header />
           <main className="p-4">{children}</main>
           <Toaster position="top-center" swipeDirections={["left", "right", "top"]} />
