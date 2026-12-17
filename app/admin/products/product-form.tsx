@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client"
 import { Textarea } from "@/components/ui/textarea"
 import { Database } from "@/lib/supabase/database"
 import { Button } from "@/components/ui/button"
+import { Image } from "@/components/image"
 import { Input } from "@/components/ui/input"
 import { SubmitEvent, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -172,7 +173,7 @@ export function ProductForm({ product }: { product?: Product }) {
             <Field>
               <FieldLabel htmlFor="image">Image</FieldLabel>
               <Attachment state={shownImage ? "done" : "idle"} orientation="vertical">
-                <AttachmentMedia variant={shownImage ? "image" : "icon"}>{shownImage ? <img src={shownImage} alt={name || "Product image"} /> : <ImageIcon />}</AttachmentMedia>
+                <AttachmentMedia variant={shownImage ? "image" : "icon"}>{shownImage ? <Image src={shownImage} alt={name || "Product image"} /> : <ImageIcon />}</AttachmentMedia>
                 <AttachmentContent>
                   <AttachmentTitle>{file ? file.name : shownImage ? "Current image" : "No image"}</AttachmentTitle>
                   <AttachmentDescription>{file ? formatSize(file.size) : shownImage ? "Saved" : "Empty"}</AttachmentDescription>
