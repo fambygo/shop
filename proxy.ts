@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
-import { url, key } from "./lib/supabase/creds"
+import { url, key } from "./lib/creds"
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })
