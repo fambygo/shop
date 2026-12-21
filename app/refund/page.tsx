@@ -4,7 +4,7 @@ import { RotateCcw } from "lucide-react"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Refund Policy | Fambygo Shop"
+  title: "Refund Policy | Fambygo"
 }
 
 export default function RefundPage() {

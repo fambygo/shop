@@ -15,7 +15,7 @@ export async function Header() {
       <div className="flex items-center gap-2.5">
         <ThemeToggler />
         <Link href="/">
-          <h1 className="font-mono">Fambygo Shop</h1>
+          <h1 className="font-mono">Fambygo</h1>
         </Link>
       </div>
       <HeaderButton initialUser={user} initialIsAdmin={isAdmin} />

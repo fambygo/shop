@@ -49,7 +49,7 @@ Statuses: `pending` → `paid` → `delivered`, plus `expired`, `canceled`. A pa
 - Breadcrumbs (`components/ui/breadcrumb.tsx`, `components/page-breadcrumb.tsx`): official shadcn `base-rhea` `Breadcrumb` with `lucide-react` icons on every page except `/` (always starting with `Home` → Shop).
 - Buyer order history: `app/account/orders/page.tsx` & `order-actions.tsx` (Pay now, Cancel with confirmation, Copy / Copy all credentials with `select-text`, Buy again on expired/canceled orders).
 - Admin orders: `app/admin/orders/page.tsx` (filter tabs with counts, search, refresh), `app/admin/orders/[id]/page.tsx` (copyable IDs, webhook events), `deliver-form.tsx` (ordered `{label, value}` editor calling `deliver_order`).
-- Branding in UI, email templates, and `sender_name` in `supabase/config.jsonc` is **Fambygo Shop**.
+- Branding in UI, email templates, and `sender_name` in `supabase/config.jsonc` is **Fambygo**.
 - Client-side guards enforce price `> $0.00` (form validation, `min="0.01"`, active toggle, Buy buttons).
 - Paddle dashboard: default payment link is `https://famby.bond/pay`. Checkout colors and logo are set in Paddle → Checkout → Checkout configuration → Styling (separate light and dark).
 - Top loading bar can be driven from JS with `lib/progress.ts` (`startProgress` / `stopProgress`), and completes on both pathname and query string changes. Wired into: Buy/Pay buttons, all auth forms, Resend OTP, sign out, cancel order, deliver order, admin product form, active toggle, admin orders refresh.
@@ -61,10 +61,10 @@ Test cards: `4242 4242 4242 4242` (success), `4000 0038 0000 0446` (3DS), `4000 
 ## Current status
 
 - Grants migration (`20261221040000_service_role_grants.sql`) applied and `lib/supabase/database.ts` regenerated (PRs #1–#5 merged).
-- Buyer order history (`/account/orders`), admin orders queue/detail/delivery (`/admin/orders`, `/admin/orders/[id]`), unpaid order actions (Pay now, Cancel, reuse existing open order on repeat Buy), copy buttons, `Fambygo Shop` UI/template naming, and homepage search/sort are all built.
+- Buyer order history (`/account/orders`), admin orders queue/detail/delivery (`/admin/orders`, `/admin/orders/[id]`), unpaid order actions (Pay now, Cancel, reuse existing open order on repeat Buy), copy buttons, `Fambygo` UI/template naming, and homepage search/sort are all built.
 - Latest branch updates (`arena/b336ec6a-famby-shop`, not yet merged to `main`): sticky header `z-40` fix, official shadcn `base-rhea` `components/ui/select.tsx`, simplified mobile search + icon-only sort row (price filter & `SlidersHorizontal` removed), root-only footer, and placeholder `/privacy`, `/terms`, and `/refund` pages.
 - Webhook works and takes about 2.2 s (Paddle's limit is 5 s). Functions run in the US, the database is in Seoul.
-- Run `supabase config push` to push the updated `Fambygo Shop` `sender_name` and email templates to Supabase.
+- Run `supabase config push` to push the updated `Fambygo` `sender_name` and email templates to Supabase.
 
 ## To do
 
