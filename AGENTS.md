@@ -18,14 +18,14 @@ One product per order, bought via "Buy now". Same product can be bought many tim
 
 Flow:
 1. Buy button calls Edge Function `create-paddle-checkout` (JWT verified inside the function).
-2. It runs `create_order(product_id)` as the buyer: price comes from `products`, max 2 unpaid orders per user, unpaid orders expire after 24 h.
+2. It runs `create_order(product_id)` as the buyer: price comes from `products`, max 1 unpaid order per user, unpaid orders expire after 24 h.
 3. It creates a Paddle transaction with a non-catalog item and `custom_data.order_id`, stores the transaction ID with `attach_paddle_transaction`, returns it. An order that already has a transaction reuses it.
 4. App does a full page load to `/pay?_ptxn=txn_...`. Paddle.js opens the checkout **inline** (one-page, light/dark from the site theme).
 5. Paddle calls Edge Function `paddle-webhook` (`transaction.completed`). It verifies the signature, calls `mark_order_paid(order_id, transaction_id)`, logs the event in `paddle_events`. Paid orders wait for the admin to enter credentials.
 
 Statuses: `pending` → `paid` → `delivered`, plus `expired`, `canceled`. A paid transaction on an expired or canceled order is still honored.
 
-### Database (migration `20261218115531_checkout_orders`, applied)
+### Database (migrations `20261218115531_checkout_orders`, `20261221040000_service_role_grants`, `20261221050000_max_one_pending_order`)
 
 - `orders`, `order_credentials` (one row per order, `fields` jsonb array), `paddle_events` (event_id primary key).
 - Functions: `create_order`, `cancel_order`, `deliver_order(order_id, fields)` (admin only, also used to edit), `attach_paddle_transaction` and `mark_order_paid` (service role only).
@@ -41,15 +41,15 @@ Statuses: `pending` → `paid` → `delivered`, plus `expired`, `canceled`. A pa
 
 ### Frontend
 
-- `lib/checkout.ts` (`useBuy`, `usePayOrder`), `lib/orders.ts` (status meta, credential parser, UTC date formatter), `components/order-status-badge.tsx`, `components/copy-button.tsx`, `components/buy-button.tsx` (optional `label`), `components/product-buy.tsx` (quantity stepper removed on purpose), `app/pay/page.tsx` (inline checkout, states: opening / paid / error, link to `/account/orders`).
+- `lib/checkout.ts` (`useBuy`, `usePayOrder`), `lib/orders.ts` (status meta, credential parser, UTC date formatter), `components/order-status-badge.tsx` (uniform `min-w-20` centered chips), `components/copy-button.tsx`, `components/buy-button.tsx` (optional `label`), `components/product-buy.tsx` (quantity stepper removed on purpose), `app/pay/page.tsx` (inline checkout, states: opening / paid / error, link to `/account/orders`).
 - Homepage (`app/page.tsx`, `components/product-catalog.tsx`): client-side live search + icon-only sort button (`ArrowUpDown`) using the official shadcn `base-rhea` `components/ui/select.tsx` (optional `showIcon` prop), synced to `?q=` and `?sort=` via `window.history.replaceState` (no price filter chips).
 - Layout footer (`app/layout.tsx`): `Header` + `main` sit inside a `flex min-h-dvh flex-col` wrapper (`flex-1` on `main`) so the `<footer>` (Privacy, Terms, Refund links) and its `border-t-2` divider sit just below the viewport on short pages and flow normally after content on long pages (pure Tailwind, no JS).
 - Legal placeholder pages: `app/privacy/page.tsx`, `app/terms/page.tsx`, `app/refund/page.tsx` (neubrutalism `Card` drafts with `[...]` placeholders to replace before Paddle live review).
 - `components/header.tsx`: sticky `z-40` so scrolled content stays behind the header; plain `Fambygo` heading (no link).
 - `app/admin/page.tsx` & `app/account/page.tsx`: `Manage your shop` / `Manage your account` headings with email + copy button; single `Card` (`gap-0 py-0`) with `Separator` rows (`Products` above `Orders` on `/admin`; `LogoutButton` below the card on `/account`). List pages (`/account/orders`, `/admin/orders`, `/admin/products`) group all items inside one `Card` separated by `Separator` (no trailing separator).
 - Breadcrumbs (`components/ui/breadcrumb.tsx`, `components/page-breadcrumb.tsx`): official shadcn `base-rhea` `Breadcrumb` with `lucide-react` icons on every page except `/` (always starting with `Home` → Shop).
-- Buyer order history: `app/account/orders/page.tsx` & `order-actions.tsx` (Pay now, Cancel with confirmation, Copy / Copy all credentials with `select-text`, Buy again on expired/canceled orders).
-- Admin orders: `app/admin/orders/page.tsx` (filter tabs with counts, search, refresh), `app/admin/orders/[id]/page.tsx` (copyable IDs, webhook events), `deliver-form.tsx` (ordered `{label, value}` editor calling `deliver_order`).
+- Buyer order history: `app/account/orders/page.tsx` & `order-actions.tsx` (filter tabs defaulting to `delivered`, `Unpaid` chip hidden when count is `0`, yellow warning card on `Unpaid` tab, Pay now, Cancel with confirmation, Copy / Copy all credentials with `select-text`, Buy again on expired/canceled orders).
+- Admin orders: `app/admin/orders/page.tsx` (filter tabs with counts, search, refresh, right-aligned status chips), `app/admin/orders/[id]/page.tsx` (copyable IDs, stacked mobile webhook events), `deliver-form.tsx` (ordered `{label, value}` editor calling `deliver_order`).
 - Branding in UI, email templates, and `sender_name` in `supabase/config.jsonc` is **Fambygo**.
 - Client-side guards enforce price `> $0.00` (form validation, `min="0.01"`, active toggle, Buy buttons).
 - Paddle dashboard: default payment link is `https://famby.bond/pay`. Checkout colors and logo are set in Paddle → Checkout → Checkout configuration → Styling (separate light and dark).
@@ -61,11 +61,10 @@ Test cards: `4242 4242 4242 4242` (success), `4000 0038 0000 0446` (3DS), `4000 
 
 ## Current status
 
-- Grants migration (`20261221040000_service_role_grants.sql`) applied and `lib/supabase/database.ts` regenerated (PRs #1–#5 merged).
-- Buyer order history (`/account/orders`), admin orders queue/detail/delivery (`/admin/orders`, `/admin/orders/[id]`), unpaid order actions (Pay now, Cancel, reuse existing open order on repeat Buy), copy buttons, `Fambygo` UI/template naming, and homepage search/sort are all built.
-- Latest branch updates (`arena/b336ec6a-famby-shop`, not yet merged to `main`): sticky header `z-40` fix, official shadcn `base-rhea` `components/ui/select.tsx`, simplified mobile search + icon-only sort row (price filter & `SlidersHorizontal` removed), root-only footer, and placeholder `/privacy`, `/terms`, and `/refund` pages.
+- PRs #1–#13 are all merged into `main` (`b1bffde`), including: grants migration (`20261221040000_service_role_grants.sql`), `lib/supabase/database.ts`, max-1-pending-order migration (`20261221050000_max_one_pending_order.sql`), `Fambygo` rebrand, sticky header `z-40` fix (unlinked heading), shadcn `base-rhea` `Select` & `Breadcrumb` (on all non-root pages), simplified mobile search + icon-only sort row, layout footer below `min-h-dvh`, placeholder `/privacy`/`/terms`/`/refund` pages, `/admin` `Manage your shop` layout, single-card lists with `Separator`, uniform `min-w-20` status badges, right-aligned admin order chips, stacked mobile webhook events, and `/account/orders` filter tabs with pending warning card.
 - Webhook works and takes about 2.2 s (Paddle's limit is 5 s). Functions run in the US, the database is in Seoul.
 - Run `supabase config push` to push the updated `Fambygo` `sender_name` and email templates to Supabase.
+- Confirm `20261221050000_max_one_pending_order.sql` is applied in Supabase (`supabase migration list`) before pushing.
 
 ## To do
 
