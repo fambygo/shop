@@ -59,6 +59,7 @@ export default function Page() {
   const handleResend = async () => {
     const supabase = createClient()
     setCooldown(60)
+    startProgress()
 
     try {
       const { error } =
@@ -70,6 +71,8 @@ export default function Page() {
     } catch (error: unknown) {
       setCooldown(0)
       toast.error(error instanceof Error ? error.message : "An error occurred")
+    } finally {
+      stopProgress()
     }
   }
 

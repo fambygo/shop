@@ -67,11 +67,8 @@ export function ProductForm({ product }: { product?: Product }) {
       const blob = file ? await toWebp(file) : null
 
       if (product) {
-        // The slug is never sent on update: it can only be set when the product is created
-        if (blob) {
-          const { error } = await supabase.storage.from("products").upload(path, blob, { upsert: true, contentType: "image/webp" })
-          if (error) throw error
-        }
+        // The slug is never sent on update: it can only be set when the product is created.
+        // Update the DB row before overwriting storage so a failed update never clobbers the saved image.
         const { data, error } = await supabase
           .from("products")
           .update(blob ? { ...fields, image: path } : fields)
@@ -79,6 +76,15 @@ export function ProductForm({ product }: { product?: Product }) {
           .select("id")
         if (error) throw error
         if (!data.length) throw new Error("Product not found or not allowed")
+        if (blob) {
+          const { error: uploadError } = await supabase.storage.from("products").upload(path, blob, { upsert: true, contentType: "image/webp" })
+          if (uploadError) {
+            if (product.image !== path) {
+              await supabase.from("products").update({ image: product.image }).eq("id", id)
+            }
+            throw uploadError
+          }
+        }
         toast.success("Product saved")
       } else {
         // New products start as drafts (database default); activate them from the products list

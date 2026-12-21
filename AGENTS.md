@@ -41,9 +41,13 @@ Statuses: `pending` → `paid` → `delivered`, plus `expired`, `canceled`. A pa
 
 ### Frontend
 
-- `lib/checkout.ts` (`useBuy`), `components/buy-button.tsx`, `components/product-buy.tsx` (quantity stepper removed on purpose), `app/pay/page.tsx` (inline checkout, states: opening / paid / error).
+- `lib/checkout.ts` (`useBuy`, `usePayOrder`), `lib/orders.ts` (status meta, credential parser, UTC date formatter), `components/order-status-badge.tsx`, `components/copy-button.tsx`, `components/buy-button.tsx` (optional `label`), `components/product-buy.tsx` (quantity stepper removed on purpose), `app/pay/page.tsx` (inline checkout, states: opening / paid / error, link to `/account/orders`).
+- Buyer order history: `app/account/orders/page.tsx` & `order-actions.tsx` (Pay now, Cancel with confirmation, Copy / Copy all credentials with `select-text`, Buy again on expired/canceled orders).
+- Admin orders: `app/admin/orders/page.tsx` (filter tabs with counts, search, refresh), `app/admin/orders/[id]/page.tsx` (copyable IDs, webhook events), `deliver-form.tsx` (ordered `{label, value}` editor calling `deliver_order`).
+- Branding in UI, email templates, and `sender_name` in `supabase/config.jsonc` is **Fambygo Shop**.
+- Client-side guards enforce price `> $0.00` (form validation, `min="0.01"`, active toggle, Buy buttons).
 - Paddle dashboard: default payment link is `https://famby.bond/pay`. Checkout colors and logo are set in Paddle → Checkout → Checkout configuration → Styling (separate light and dark).
-- Top loading bar can be driven from JS with `lib/progress.ts` (`startProgress` / `stopProgress`). Wired into: Buy buttons, all auth forms, sign out, admin product form, active toggle.
+- Top loading bar can be driven from JS with `lib/progress.ts` (`startProgress` / `stopProgress`), and completes on both pathname and query string changes. Wired into: Buy/Pay buttons, all auth forms, Resend OTP, sign out, cancel order, deliver order, admin product form, active toggle, admin orders refresh.
 
 ### Sandbox testing
 
@@ -51,24 +55,15 @@ Test cards: `4242 4242 4242 4242` (success), `4000 0038 0000 0446` (3DS), `4000 
 
 ## Current status
 
-- 3 sandbox orders are `paid`, 2 are `pending` (a declined test and an abandoned checkout). No credentials delivered yet.
+- Grants migration (`20261221040000_service_role_grants.sql`) applied and `lib/supabase/database.ts` regenerated (PRs #1–#3 merged).
+- Buyer order history (`/account/orders`), admin orders queue/detail/delivery (`/admin/orders`, `/admin/orders/[id]`), unpaid order actions (Pay now, Cancel, reuse existing open order on repeat Buy), copy buttons, and `Fambygo Shop` UI/template naming are all built and merged.
 - Webhook works and takes about 2.2 s (Paddle's limit is 5 s). Functions run in the US, the database is in Seoul.
-- **Bug found:** `service_role` has no SELECT/INSERT on `paddle_events` and `orders`, so event logging fails with `permission denied for table paddle_events` (payments are unaffected). Fix is in migration `20261221040000_service_role_grants.sql`, **pushed but not applied** at last check.
+- Run `supabase config push` to push the updated `Fambygo Shop` `sender_name` and email templates to Supabase.
 
 ## To do
 
-1. **Apply the grants migration**: `git pull`, `supabase db push`, `supabase migration list`. Then send a new test payment and check that a row appears in `paddle_events` and the webhook error is gone.
-2. **Regenerate Supabase types** (`lib/supabase/database.ts`) so the new tables and functions are typed.
-3. **Admin screen for orders**: queue of `paid` orders without credentials (e.g. `/admin/orders`), form with label/value rows that calls `deliver_order`, also for editing delivered credentials.
-4. **Buyer order history** (e.g. `/account/orders`): orders with status, and credentials once delivered. Add a link to it from the "Payment received" card on `/pay`.
-5. **Notify the admin** when an order is paid (idea: email through Resend, which is already used for auth mail). Not decided.
-6. **Reuse the unpaid order** when someone presses Buy again on the same product, so repeat clicks don't hit the 2-order limit. Proposed, waiting for a yes.
-7. **Cancel button** for unpaid orders in the UI (`cancel_order` exists, no UI).
-8. **Refunds**: handle Paddle adjustment/refund events (mark the order refunded, hide credentials). Not built.
-9. **Optional speed-up**: move the `paddle_events` insert into `mark_order_paid` so the webhook makes one database call.
-10. **Style the checkout** in the Paddle dashboard (brand color with good contrast, logo, light and dark).
-11. **Review `tax_category`**: currently `"standard"` in `create-paddle-checkout`.
-12. **Quantity > 1**: not supported (one credential set per order). Decide later if needed.
+- **Done:** #1 (grants migration), #2 (regenerate types), #3 (`/admin/orders`), #4 (`/account/orders` + `/pay` link), #6 (reuse unpaid order client-side in `lib/checkout.ts`), #7 (Cancel & Pay now buttons).
+- **Deferred / skipped for now:** #5 (admin notification on paid order), #8 (refunds), #9 (single-DB-call webhook), #10 (Paddle checkout styling), #11 (review `tax_category`), #12 (multi-quantity — not planned; 1 order = 1 credential set).
 
 ## Before going live (risks)
 
@@ -79,5 +74,6 @@ Test cards: `4242 4242 4242 4242` (success), `4000 0038 0000 0446` (3DS), `4000 
 ## Known limits
 
 - The checkout theme is chosen when `/pay` loads. Switching the site theme mid-checkout doesn't restyle it.
-- The Resend button on the verify page doesn't use the progress bar (it doesn't leave the page).
+- Multi-tab repeat Buy clicks could still race client-side (only single-tab repeat clicks are guarded in `lib/checkout.ts`).
+- `app/globals.css.old` and unused imports in `app/account/page.tsx` are kept on purpose.
 - GitHub code search returned nothing for this repo, so imports have to be checked by reading files or grepping locally.

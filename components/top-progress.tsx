@@ -1,12 +1,23 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import { usePathname } from "next/navigation"
+import { Suspense, useCallback, useEffect, useRef, useState } from "react"
+import { usePathname, useSearchParams } from "next/navigation"
 
 const SAFETY_MS = 10000
 
+function SearchParamsWatcher({ onChange }: { onChange: () => void }) {
+  const searchParams = useSearchParams()
+  const key = searchParams.toString()
+
+  useEffect(() => {
+    onChange()
+  }, [key, onChange])
+
+  return null
+}
+
 // NProgress-style top bar. A click on an internal link starts it (or lib/progress.ts for buttons),
-// it trickles toward 90%, and it finishes when the pathname changes (or after a safety timeout).
+// it trickles toward 90%, and it finishes when the pathname or query string changes (or after a safety timeout).
 export function TopProgress() {
   const pathname = usePathname()
   const [progress, setProgress] = useState(0)
@@ -80,6 +91,9 @@ export function TopProgress() {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-1 transition-opacity duration-200" style={{ opacity: visible ? 1 : 0 }}>
+      <Suspense fallback={null}>
+        <SearchParamsWatcher onChange={done} />
+      </Suspense>
       <div className="h-full border-y border-r bg-primary" style={{ width: `${progress}%`, transition: progress === 0 ? "none" : "width 250ms linear" }} />
     </div>
   )

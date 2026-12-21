@@ -4,6 +4,7 @@ import { OrderStatusBadge } from "@/components/order-status-badge"
 import { Separator } from "@/components/ui/separator"
 import { CopyButton } from "@/components/copy-button"
 import { PendingOrderActions } from "./order-actions"
+import { BuyButton } from "@/components/buy-button"
 import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
 import { formatPrice } from "@/lib/format"
@@ -20,7 +21,7 @@ export default async function AccountOrdersPage() {
   const { data: orders, error } = user
     ? await supabase
         .from("orders")
-        .select("id, product_id, product_name, price_cents, status, expires_at, paid_at, delivered_at, created_at, order_credentials(fields, delivered_at), products(slug, image, updated_at, active)")
+        .select("id, product_id, product_name, price_cents, status, expires_at, paid_at, delivered_at, created_at, order_credentials(fields, delivered_at), products(slug, image, updated_at, active, price)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
     : { data: null, error: null }
@@ -90,7 +91,14 @@ export default async function AccountOrdersPage() {
             {status === "delivered" && (
               <CardContent className="flex flex-col gap-2 pt-0">
                 <Separator />
-                <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Credentials</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Credentials</p>
+                  {credentials.length > 1 && (
+                    <CopyButton value={credentials.map((f) => `${f.label}: ${f.value}`).join("\n")} label="all credentials" variant="ghost" size="xs">
+                      Copy all
+                    </CopyButton>
+                  )}
+                </div>
                 {credentials.length > 0 ? (
                   <div className="flex flex-col gap-2">
                     {credentials.map((field, index) => (
@@ -109,15 +117,12 @@ export default async function AccountOrdersPage() {
               </CardContent>
             )}
 
-            {status === "expired" && (
-              <CardFooter className="pt-0 text-xs text-muted-foreground">
-                This unpaid order expired after 24 hours.
-              </CardFooter>
-            )}
-
-            {status === "canceled" && (
-              <CardFooter className="pt-0 text-xs text-muted-foreground">
-                You canceled this order.
+            {(status === "expired" || status === "canceled") && (
+              <CardFooter className="flex items-center justify-between gap-2 pt-0">
+                <span className="text-xs text-muted-foreground">
+                  {status === "expired" ? "This unpaid order expired after 24 hours." : "You canceled this order."}
+                </span>
+                {product?.active && product.price > 0 && <BuyButton id={order.product_id} price={product.price} label="Buy again" />}
               </CardFooter>
             )}
           </Card>
