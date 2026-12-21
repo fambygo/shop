@@ -2,6 +2,7 @@
 
 import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
+import { MIN_PRICE_CENTS } from "@/lib/format"
 import { useRouter } from "next/navigation"
 import { Switch } from "@/components/ui/switch"
 import { messageOf } from "@/lib/error"
@@ -14,8 +15,8 @@ export function ActiveToggle({ id, name, price, active: initialActive }: { id: s
   const [isLoading, setIsLoading] = useState(false)
 
   const toggle = async (next: boolean) => {
-    if (next && price <= 0) {
-      toast.error("Price must be greater than $0.00 before activating")
+    if (next && price < MIN_PRICE_CENTS) {
+      toast.error("Price must be at least $0.70 before activating")
       return
     }
     const supabase = createClient()

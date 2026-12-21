@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input"
 import { SubmitEvent, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ImageIcon } from "lucide-react"
+import { MIN_PRICE_CENTS } from "@/lib/format"
 import { messageOf } from "@/lib/error"
 import { toWebp } from "@/lib/image"
 import { toast } from "sonner"
@@ -59,7 +60,7 @@ export function ProductForm({ product }: { product?: Product }) {
 
     try {
       const cents = Math.round(Number(price) * 100)
-      if (!price.trim() || !Number.isFinite(cents) || cents <= 0) throw new Error("Price must be greater than $0.00")
+      if (!price.trim() || !Number.isFinite(cents) || cents < MIN_PRICE_CENTS) throw new Error("Price must be at least $0.70")
 
       const id = product?.id ?? crypto.randomUUID()
       const path = `${id}.webp`
@@ -185,8 +186,8 @@ export function ProductForm({ product }: { product?: Product }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="price">Price (USD)</FieldLabel>
-              <Input id="price" type="number" inputMode="decimal" step="0.01" min="0.01" required value={price} onChange={(e) => setPrice(e.target.value)} />
-              <FieldDescription>In dollars, e.g. 9.99. Must be greater than 0. Stored in cents.</FieldDescription>
+              <Input id="price" type="number" inputMode="decimal" step="0.01" min="0.70" required value={price} onChange={(e) => setPrice(e.target.value)} />
+              <FieldDescription>In dollars, e.g. 9.99. Minimum $0.70 (Paddle limit). Stored in cents.</FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="image">Image</FieldLabel>
