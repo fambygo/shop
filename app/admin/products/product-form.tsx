@@ -4,6 +4,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
 import { Textarea } from "@/components/ui/textarea"
 import { Database } from "@/lib/supabase/database"
@@ -53,6 +54,7 @@ export function ProductForm({ product }: { product?: Product }) {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     const supabase = createClient()
     setIsLoading(true)
+    startProgress()
 
     try {
       const cents = Math.round(Number(price) * 100)
@@ -96,6 +98,7 @@ export function ProductForm({ product }: { product?: Product }) {
     } catch (error: unknown) {
       const code = typeof error === "object" && error && "code" in error ? error.code : null
       toast.error(code === "23505" ? "That slug is already in use" : messageOf(error))
+      stopProgress()
       setIsLoading(false)
     }
   }
@@ -104,6 +107,7 @@ export function ProductForm({ product }: { product?: Product }) {
     if (!product) return
     const supabase = createClient()
     setIsLoading(true)
+    startProgress()
 
     try {
       const { data, error } = await supabase.from("products").delete().eq("id", product.id).select("id")
@@ -119,6 +123,7 @@ export function ProductForm({ product }: { product?: Product }) {
       router.refresh()
     } catch (error: unknown) {
       toast.error(messageOf(error))
+      stopProgress()
       setIsLoading(false)
     }
   }

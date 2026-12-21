@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -19,6 +20,7 @@ export default function Page() {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     const supabase = createClient()
     setIsLoading(true)
+    startProgress()
 
     try {
       const { error } = await supabase.auth.updateUser({ password })
@@ -27,6 +29,7 @@ export default function Page() {
       router.push("/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
+      stopProgress()
       setIsLoading(false)
     }
   }

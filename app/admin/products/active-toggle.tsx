@@ -1,5 +1,6 @@
 "use client"
 
+import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 import { Switch } from "@/components/ui/switch"
@@ -15,6 +16,7 @@ export function ActiveToggle({ id, name, active: initialActive }: { id: string; 
   const toggle = async (next: boolean) => {
     const supabase = createClient()
     setIsLoading(true)
+    startProgress()
 
     try {
       const { data, error } = await supabase.from("products").update({ active: next }).eq("id", id).select("id")
@@ -26,6 +28,8 @@ export function ActiveToggle({ id, name, active: initialActive }: { id: string; 
     } catch (error: unknown) {
       toast.error(messageOf(error))
     } finally {
+      // the page stays put, so no route change will finish the bar
+      stopProgress()
       setIsLoading(false)
     }
   }

@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { OTPInput, REGEXP_ONLY_DIGITS } from "input-otp"
+import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
 import { redirect, useSearchParams } from "next/navigation"
 import { Slot } from "@/components/ui/otp-slot"
@@ -39,6 +40,7 @@ export default function Page() {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     const supabase = createClient()
     setIsLoading(true)
+    startProgress()
 
     try {
       const { error } = await supabase.auth.verifyOtp({ email, token, type })
@@ -47,6 +49,7 @@ export default function Page() {
       router.push(type == "recovery" || type == "invite" ? "/auth/update-password" : "/")
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
+      stopProgress()
       setCode("")
       setIsLoading(false)
       setTimeout(() => otpRef.current?.focus(), 0)

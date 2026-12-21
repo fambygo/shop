@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,6 +29,7 @@ export default function Page() {
 
     const supabase = createClient()
     setIsLoading(true)
+    startProgress()
 
     try {
       const { error } = await supabase.auth.signUp({ email, password })
@@ -36,6 +38,7 @@ export default function Page() {
       router.push(`/auth/success?email=${encodeURIComponent(email)}`)
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : "An error occurred")
+      stopProgress()
       setIsLoading(false)
     }
   }

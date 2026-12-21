@@ -2,6 +2,7 @@
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { startProgress, stopProgress } from "@/lib/progress"
 import { type SignOutScope } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/client"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -17,8 +18,10 @@ export function LogoutButton() {
 
   const logout = async () => {
     const supabase = createClient()
+    startProgress()
     const { error } = await supabase.auth.signOut({ scope })
     if (error) {
+      stopProgress()
       toast.error(error.message)
       return
     }
