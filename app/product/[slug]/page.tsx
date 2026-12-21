@@ -1,4 +1,5 @@
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { CopyButton } from "@/components/copy-button"
 import { ProductBuy } from "@/components/product-buy"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
@@ -22,7 +23,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         {p.description && <CardDescription className="whitespace-pre-line">{p.description}</CardDescription>}
       </CardHeader>
       <CardFooter className="flex-col items-stretch gap-3 font-mono">
-        <span>{formatPrice(p.price)}</span>
+        <div className="flex items-center justify-between gap-2">
+          <span>{formatPrice(p.price)}</span>
+          <CopyButton value={`/product/${slug}`} label="product link" asUrl variant="outline" size="sm">
+            Copy link
+          </CopyButton>
+        </div>
         <ProductBuy id={p.id} price={p.price} />
       </CardFooter>
     </Card>

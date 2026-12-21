@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
+import { CopyButton } from "@/components/copy-button"
 import { createClient } from "@/lib/supabase/server"
 import { ActiveToggle } from "./active-toggle"
 import { formatPrice } from "@/lib/format"
@@ -28,7 +29,8 @@ export default async function AdminProductsPage() {
                 {p.slug} · {formatPrice(p.price)}
               </CardDescription>
             </Link>
-            <ActiveToggle id={p.id} name={p.name} active={p.active} />
+            {p.active && <CopyButton value={`/product/${p.slug}`} label="product link" asUrl variant="ghost" size="icon-xs" />}
+            <ActiveToggle id={p.id} name={p.name} price={p.price} active={p.active} />
           </CardContent>
         </Card>
       ))}

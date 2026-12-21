@@ -8,12 +8,16 @@ import { messageOf } from "@/lib/error"
 import { useState } from "react"
 import { toast } from "sonner"
 
-export function ActiveToggle({ id, name, active: initialActive }: { id: string; name: string; active: boolean }) {
+export function ActiveToggle({ id, name, price, active: initialActive }: { id: string; name: string; price: number; active: boolean }) {
   const router = useRouter()
   const [active, setActive] = useState(initialActive)
   const [isLoading, setIsLoading] = useState(false)
 
   const toggle = async (next: boolean) => {
+    if (next && price <= 0) {
+      toast.error("Price must be greater than $0.00 before activating")
+      return
+    }
     const supabase = createClient()
     setIsLoading(true)
     startProgress()
