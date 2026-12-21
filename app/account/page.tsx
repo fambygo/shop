@@ -1,9 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CopyButton } from "@/components/copy-button"
+import { ChevronRight, Package } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
 import { LogoutButton } from "./logout-button"
+import Link from "next/link"
 
 export default async function ProtectedPage() {
   const supabase = await createClient()
@@ -19,8 +21,14 @@ export default async function ProtectedPage() {
           {typeof email === "string" && email && <CopyButton value={email} label="email" variant="ghost" size="icon-xs" />}
         </div>
       </div>
-      <Card>
-        
+      <Card className="py-0">
+        <Link href="/account/orders" className="flex items-center justify-between gap-2.5 px-4 py-3 transition-colors hover:bg-muted">
+          <span className="flex items-center gap-2.5 font-medium">
+            <Package className="size-4 shrink-0" />
+            Orders
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+        </Link>
       </Card>
       <LogoutButton />
     </div>
