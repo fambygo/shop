@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { formatOrderDate, getDisplayStatus, parseCredentialFields, shortId } from "@/lib/orders"
+import { formatOrderDate, getDisplayStatus, parseCredentialFields, shortId, type OrderStatus } from "@/lib/orders"
 import { OrderStatusBadge } from "@/components/order-status-badge"
 import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { Separator } from "@/components/ui/separator"
@@ -8,25 +8,54 @@ import { PendingOrderActions } from "./order-actions"
 import { BuyButton } from "@/components/buy-button"
 import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
-import { Package, User } from "lucide-react"
+import { AlertTriangle, Package, User } from "lucide-react"
 import { formatPrice } from "@/lib/format"
 import { Image } from "@/components/image"
 import { Fragment } from "react"
 import Link from "next/link"
+import { cn } from "cn"
 
-export default async function AccountOrdersPage() {
+type FilterKey = "pending" | "paid" | "delivered" | "closed" | "all"
+
+const FILTERS: { key: FilterKey; label: string }[] = [
+  { key: "pending", label: "Unpaid" },
+  { key: "paid", label: "Paid" },
+  { key: "delivered", label: "Delivered" },
+  { key: "closed", label: "Closed" },
+  { key: "all", label: "All" }
+]
+
+const matchesFilter = (status: OrderStatus, filter: FilterKey) => {
+  if (filter === "all") return true
+  if (filter === "closed") return status === "expired" || status === "canceled"
+  return status === filter
+}
+
+export default async function AccountOrdersPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  const { status: rawFilter } = await searchParams
   const supabase = await createClient()
   const {
     data: { user }
   } = await supabase.auth.getUser()
 
-  const { data: orders, error } = user
+  const { data: rawOrders, error } = user
     ? await supabase
         .from("orders")
         .select("id, product_id, product_name, price_cents, status, expires_at, paid_at, delivered_at, created_at, order_credentials(fields, delivered_at), products(slug, image, updated_at, active, price)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
     : { data: null, error: null }
+
+  const orders = rawOrders?.map((order) => ({
+    ...order,
+    displayStatus: getDisplayStatus(order.status, order.expires_at)
+  }))
+
+  const counts = Object.fromEntries(FILTERS.map((f) => [f.key, (orders ?? []).filter((o) => matchesFilter(o.displayStatus, f.key)).length])) as Record<FilterKey, number>
+  const visibleFilters = FILTERS.filter((item) => item.key !== "pending" || counts.pending > 0)
+  const filter: FilterKey = rawFilter && visibleFilters.some((f) => f.key === rawFilter) ? (rawFilter as FilterKey) : "delivered"
+  const visible = (orders ?? []).filter((o) => matchesFilter(o.displayStatus, filter))
+  const buildHref = (key: FilterKey) => (key === "delivered" ? "/account/orders" : `/account/orders?status=${key}`)
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
@@ -44,9 +73,43 @@ export default async function AccountOrdersPage() {
       {error && <p className="text-sm text-destructive">Couldn&apos;t load orders: {error.message}</p>}
 
       {orders && orders.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {visibleFilters.map((item) => {
+            const active = item.key === filter
+            return (
+              <Link
+                key={item.key}
+                href={buildHref(item.key)}
+                className={cn(
+                  "inline-flex items-center gap-1 border-2 border-border px-2.5 py-1 text-xs font-bold shadow-[2px_2px_0_0_var(--nb-shadow-color)] transition-colors",
+                  active ? "bg-[var(--nb-yellow)] text-black" : "bg-card hover:bg-muted"
+                )}
+              >
+                {item.label}
+                <span className="font-mono opacity-80">({counts[item.key]})</span>
+              </Link>
+            )
+          })}
+        </div>
+      )}
+
+      {filter === "pending" && counts.pending > 0 && (
+        <Card className="bg-[var(--nb-yellow)] py-0 text-black">
+          <CardContent className="flex items-start gap-2.5 px-4 py-3 text-sm font-semibold">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <p>
+              {counts.pending === 1
+                ? "You have an unpaid order. Pay or cancel it before placing a new order."
+                : `You have ${counts.pending} unpaid orders. Pay or cancel them before placing a new order.`}
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {visible.length > 0 && (
         <Card className="gap-0 py-0">
-          {orders.map((order, index) => {
-            const status = getDisplayStatus(order.status, order.expires_at)
+          {visible.map((order, index) => {
+            const status = order.displayStatus
             const credentials = parseCredentialFields(order.order_credentials?.fields)
             const product = order.products
             const src = product?.image ? `${supabase.storage.from("products").getPublicUrl(product.image).data.publicUrl}?${new Date(product.updated_at).getTime()}` : null
@@ -135,6 +198,23 @@ export default async function AccountOrdersPage() {
               </Fragment>
             )
           })}
+        </Card>
+      )}
+
+      {!error && orders && orders.length > 0 && !visible.length && (
+        <Card className="[--card-spacing:--spacing(4)]">
+          <CardContent className="flex flex-col gap-1">
+            <CardTitle className="text-sm">
+              {filter === "pending"
+                ? "No unpaid orders"
+                : filter === "paid"
+                  ? "No paid orders waiting"
+                  : filter === "delivered"
+                    ? "No delivered orders yet"
+                    : "No orders here"}
+            </CardTitle>
+            <CardDescription>Try switching to another filter above.</CardDescription>
+          </CardContent>
         </Card>
       )}
 
