@@ -210,6 +210,12 @@
     // },
   },
 
+  // Both functions check who is calling inside their own code, so the platform JWT check is off.
+  "functions": {
+    "create-paddle-checkout": { "verify_jwt": false },
+    "paddle-webhook": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
