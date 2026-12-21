@@ -11,7 +11,7 @@ export async function Header() {
   const isAdmin = user ? (await supabase.rpc("is_admin")).data === true : false
 
   return (
-    <header className="flex items-center justify-between sticky top-0 bg-background border-b-2 select-none p-2.5">
+    <header className="sticky top-0 z-40 flex items-center justify-between border-b-2 bg-background p-2.5 select-none">
       <div className="flex items-center gap-2.5">
         <ThemeToggler />
         <Link href="/">

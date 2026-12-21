@@ -1,7 +1,8 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Search, SlidersHorizontal, X } from "lucide-react"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger } from "@/components/ui/select"
+import { ArrowUpDown, Search, X } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { BuyButton } from "@/components/buy-button"
 import { Button } from "@/components/ui/button"
@@ -21,15 +22,7 @@ export type CatalogProduct = {
   createdAt: string
 }
 
-export type PriceFilter = "all" | "under-10" | "10-50" | "50-plus"
 export type SortKey = "newest" | "price-asc" | "price-desc" | "name-asc"
-
-const PRICE_FILTERS: { key: PriceFilter; label: string }[] = [
-  { key: "all", label: "All prices" },
-  { key: "under-10", label: "Under $10" },
-  { key: "10-50", label: "$10–$50" },
-  { key: "50-plus", label: "$50+" }
-]
 
 const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: "newest", label: "Newest" },
@@ -38,26 +31,16 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: "name-asc", label: "Name: A–Z" }
 ]
 
-const matchesPrice = (cents: number, filter: PriceFilter) => {
-  if (filter === "under-10") return cents < 1000
-  if (filter === "10-50") return cents >= 1000 && cents <= 5000
-  if (filter === "50-plus") return cents > 5000
-  return true
-}
-
 export function ProductCatalog({
   products,
   initialQuery = "",
-  initialPrice = "all",
   initialSort = "newest"
 }: {
   products: CatalogProduct[]
   initialQuery?: string
-  initialPrice?: PriceFilter
   initialSort?: SortKey
 }) {
   const [query, setQuery] = useState(initialQuery)
-  const [priceFilter, setPriceFilter] = useState<PriceFilter>(initialPrice)
   const [sort, setSort] = useState<SortKey>(initialSort)
   const didMount = useRef(false)
 
@@ -71,22 +54,17 @@ export function ProductCatalog({
     if (trimmed) url.searchParams.set("q", trimmed)
     else url.searchParams.delete("q")
 
-    if (priceFilter !== "all") url.searchParams.set("price", priceFilter)
-    else url.searchParams.delete("price")
-
     if (sort !== "newest") url.searchParams.set("sort", sort)
     else url.searchParams.delete("sort")
 
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
-  }, [query, priceFilter, sort])
+  }, [query, sort])
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    const list = products.filter((p) => {
-      if (!matchesPrice(p.price, priceFilter)) return false
-      if (!needle) return true
-      return p.name.toLowerCase().includes(needle) || (p.description?.toLowerCase().includes(needle) ?? false)
-    })
+    const list = needle
+      ? products.filter((p) => p.name.toLowerCase().includes(needle) || (p.description?.toLowerCase().includes(needle) ?? false))
+      : products
 
     const sorted = [...list]
     if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price)
@@ -95,20 +73,20 @@ export function ProductCatalog({
     else sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
     return sorted
-  }, [products, query, priceFilter, sort])
+  }, [products, query, sort])
 
-  const hasFilters = query.trim().length > 0 || priceFilter !== "all" || sort !== "newest"
+  const hasChanges = query.trim().length > 0 || sort !== "newest"
+  const currentSortLabel = SORT_OPTIONS.find((option) => option.key === sort)?.label ?? "Newest"
 
   const reset = () => {
     setQuery("")
-    setPriceFilter("all")
     setSort("newest")
   }
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-3">
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
@@ -130,57 +108,44 @@ export function ProductCatalog({
             </button>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <SlidersHorizontal className="size-4 shrink-0 text-muted-foreground sm:hidden" aria-hidden />
-          <label htmlFor="product-sort" className="sr-only">
-            Sort products
-          </label>
-          <select
-            id="product-sort"
-            data-slot="native-select"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortKey)}
-            className="h-9 w-full cursor-pointer px-2.5 text-sm font-semibold outline-none sm:w-48"
+        <Select
+          value={sort}
+          onValueChange={(value) => {
+            if (value) setSort(value as SortKey)
+          }}
+        >
+          <SelectTrigger
+            aria-label={`Sort products (${currentSortLabel})`}
+            title={`Sort: ${currentSortLabel}`}
+            showIcon={false}
+            className={cn(
+              "w-9 shrink-0 cursor-pointer justify-center p-0 data-[size=default]:h-9",
+              sort !== "newest" && "bg-[var(--nb-yellow)]! text-black!"
+            )}
           >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.key} value={option.key}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+            <ArrowUpDown className="size-4" aria-hidden />
+          </SelectTrigger>
+          <SelectContent align="end" alignItemWithTrigger={false} className="w-48">
+            <SelectGroup>
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.key} value={option.key}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by price">
-          {PRICE_FILTERS.map((item) => {
-            const active = item.key === priceFilter
-            return (
-              <button
-                key={item.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setPriceFilter(item.key)}
-                className={cn(
-                  "cursor-pointer border-2 border-border px-2.5 py-1 text-xs font-bold shadow-[2px_2px_0_0_var(--nb-shadow-color)] transition-colors",
-                  active ? "bg-[var(--nb-yellow)] text-black" : "bg-card hover:bg-muted"
-                )}
-              >
-                {item.label}
-              </button>
-            )
-          })}
-        </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="font-mono">
-            {filtered.length === products.length ? `${products.length} ${products.length === 1 ? "product" : "products"}` : `${filtered.length} of ${products.length}`}
-          </span>
-          {hasFilters && (
-            <button type="button" onClick={reset} className="cursor-pointer font-semibold text-foreground underline underline-offset-2">
-              Reset
-            </button>
-          )}
-        </div>
+      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span className="font-mono">
+          {filtered.length === products.length ? `${products.length} ${products.length === 1 ? "product" : "products"}` : `${filtered.length} of ${products.length}`}
+        </span>
+        {hasChanges && (
+          <button type="button" onClick={reset} className="cursor-pointer font-semibold text-foreground underline underline-offset-2">
+            Reset
+          </button>
+        )}
       </div>
 
       {filtered.length > 0 ? (
@@ -208,10 +173,10 @@ export function ProductCatalog({
           <CardContent className="flex flex-col items-start gap-2.5">
             <div>
               <CardTitle>No matching products</CardTitle>
-              <CardDescription>Try a different search term or price range.</CardDescription>
+              <CardDescription>Try a different search term.</CardDescription>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={reset}>
-              Clear filters
+              Clear search
             </Button>
           </CardContent>
         </Card>
