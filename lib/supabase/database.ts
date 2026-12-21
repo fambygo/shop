@@ -55,6 +55,120 @@ export type Database = {
         }
         Relationships: []
       }
+      order_credentials: {
+        Row: {
+          delivered_at: string
+          delivered_by: string | null
+          fields: NonNullable<Json>
+          order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          delivered_at?: string
+          delivered_by?: string | null
+          fields: NonNullable<Json>
+          order_id: string
+        }
+        Update: {
+          delivered_at?: string
+          delivered_by?: string | null
+          fields?: NonNullable<Json>
+          order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_credentials_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string
+          delivered_at: string | null
+          expires_at: string
+          id: string
+          paddle_transaction_id: string | null
+          paid_at: string | null
+          price_cents: number
+          product_id: string
+          product_name: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          delivered_at?: string | null
+          expires_at: string
+          id?: string
+          paddle_transaction_id?: string | null
+          paid_at?: string | null
+          price_cents: number
+          product_id: string
+          product_name: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delivered_at?: string | null
+          expires_at?: string
+          id?: string
+          paddle_transaction_id?: string | null
+          paid_at?: string | null
+          price_cents?: number
+          product_id?: string
+          product_name?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      paddle_events: {
+        Row: {
+          created_at: string
+          event_id: string
+          event_type: string
+          occurred_at: string
+          order_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          event_type: string
+          occurred_at: string
+          order_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          event_type?: string
+          occurred_at?: string
+          order_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paddle_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           active: boolean
@@ -97,7 +211,42 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      attach_paddle_transaction: {
+        Args: { p_order_id: string; p_transaction_id: string }
+        Returns: undefined
+      }
+      cancel_order: { Args: { p_order_id: string }; Returns: undefined }
+      create_order: {
+        Args: { p_product_id: string }
+        Returns: {
+          created_at: string
+          delivered_at: string | null
+          expires_at: string
+          id: string
+          paddle_transaction_id: string | null
+          paid_at: string | null
+          price_cents: number
+          product_id: string
+          product_name: string
+          status: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      deliver_order: {
+        Args: { p_fields: Json; p_order_id: string }
+        Returns: undefined
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mark_order_paid: {
+        Args: { p_order_id: string; p_transaction_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
