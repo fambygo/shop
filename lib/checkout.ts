@@ -10,6 +10,7 @@ import { toast } from "sonner"
 const MESSAGES: Record<string, string> = {
   too_many_open_orders: "You already have an unpaid order. Pay or cancel it first",
   product_unavailable: "This product is no longer available",
+  amount_too_low: "Orders must be at least $0.70 USD",
   order_not_found: "Order not found",
   order_not_open: "This order is no longer open for payment",
   paddle_error: "The payment provider is unavailable right now. Please try again"

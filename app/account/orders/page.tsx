@@ -9,7 +9,7 @@ import { BuyButton } from "@/components/buy-button"
 import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
 import { AlertTriangle, Package, User } from "lucide-react"
-import { formatPrice } from "@/lib/format"
+import { formatPrice, MIN_PRICE_CENTS } from "@/lib/format"
 import { Image } from "@/components/image"
 import { Fragment } from "react"
 import Link from "next/link"
@@ -199,7 +199,7 @@ export default async function AccountOrdersPage({ searchParams }: { searchParams
                       <span className="text-xs text-muted-foreground">
                         {status === "expired" ? "This unpaid order expired after 24 hours." : "You canceled this order."}
                       </span>
-                      {product?.active && product.price > 0 && <BuyButton id={order.product_id} price={product.price} label="Buy again" />}
+                      {product?.active && product.price >= MIN_PRICE_CENTS && <BuyButton id={order.product_id} price={product.price} label="Buy again" />}
                     </div>
                   )}
                 </div>

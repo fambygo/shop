@@ -18,6 +18,9 @@ const json = (body: unknown, status = 200) =>
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+// Paddle Billing's minimum chargeable amount for USD is $0.70 (70 cents).
+const MIN_PRICE_CENTS = 70
+
 // Errors raised by create_order() that the app may show to the buyer.
 const KNOWN_ERRORS = new Set(["not_signed_in", "too_many_open_orders", "product_unavailable"])
 
@@ -70,6 +73,7 @@ Deno.serve(async (req) => {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let order: Record<string, any>
+  let createdNewOrder = false
 
   if (typeof body?.orderId === "string") {
     if (!UUID.test(body.orderId)) return json({ error: "bad_request" }, 400)
@@ -87,6 +91,16 @@ Deno.serve(async (req) => {
     order = data
   } else if (typeof body?.productId === "string") {
     if (!UUID.test(body.productId)) return json({ error: "bad_request" }, 400)
+    // Check Paddle's minimum charge before creating an order so we don't leave a stuck pending order behind.
+    const { data: product } = await user
+      .from("products")
+      .select("price")
+      .eq("id", body.productId)
+      .eq("active", true)
+      .maybeSingle()
+    if (product && product.price < MIN_PRICE_CENTS) {
+      return json({ error: "amount_too_low" }, 400)
+    }
     const { data, error } = await user.rpc("create_order", { p_product_id: body.productId })
     if (error) {
       if (KNOWN_ERRORS.has(error.message)) return json({ error: error.message }, 400)
@@ -94,8 +108,15 @@ Deno.serve(async (req) => {
       return json({ error: "server_error" }, 500)
     }
     order = data
+    createdNewOrder = true
   } else {
     return json({ error: "bad_request" }, 400)
+  }
+
+  const rollbackNewOrder = async () => {
+    if (!createdNewOrder) return
+    const { error: cancelError } = await user.rpc("cancel_order", { p_order_id: order.id })
+    if (cancelError) console.error("failed to cancel order after paddle failure", order.id, cancelError)
   }
 
   if (order.status !== "pending" || new Date(order.expires_at) <= new Date()) {
@@ -105,6 +126,11 @@ Deno.serve(async (req) => {
   // Already has a Paddle transaction: reuse it, never create a second one.
   if (order.paddle_transaction_id) {
     return json({ orderId: order.id, transactionId: order.paddle_transaction_id, checkoutUrl: null })
+  }
+
+  if (order.price_cents < MIN_PRICE_CENTS) {
+    await rollbackNewOrder()
+    return json({ error: "amount_too_low" }, 400)
   }
 
   // Sandbox keys start with pdl_sdbx_
@@ -133,7 +159,15 @@ Deno.serve(async (req) => {
   })
 
   if (!res.ok) {
-    console.error("paddle create transaction failed", res.status, await res.text())
+    const errorText = await res.text()
+    console.error("paddle create transaction failed", res.status, errorText)
+    await rollbackNewOrder()
+    try {
+      const parsed = JSON.parse(errorText) as { error?: { code?: string } }
+      if (parsed?.error?.code === "transaction_balance_less_than_charge_limit") {
+        return json({ error: "amount_too_low" }, 400)
+      }
+    } catch {}
     return json({ error: "paddle_error" }, 502)
   }
 
@@ -141,6 +175,7 @@ Deno.serve(async (req) => {
   const transactionId: string | undefined = created?.data?.id
   if (!transactionId) {
     console.error("paddle response without transaction id", JSON.stringify(created))
+    await rollbackNewOrder()
     return json({ error: "paddle_error" }, 502)
   }
 

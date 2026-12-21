@@ -51,7 +51,7 @@ Statuses: `pending` → `paid` → `delivered`, plus `expired`, `canceled`. A pa
 - Buyer order history: `app/account/orders/page.tsx` & `order-actions.tsx` (filter tabs defaulting to `delivered`, `Unpaid` chip hidden when count is `0`, yellow warning card on `Unpaid` tab, Pay now, Cancel with confirmation, Copy / Copy all credentials with `select-text`, Buy again on expired/canceled orders).
 - Admin orders: `app/admin/orders/page.tsx` (filter tabs with counts, search, refresh, right-aligned status chips), `app/admin/orders/[id]/page.tsx` (copyable IDs, stacked mobile webhook events), `deliver-form.tsx` (ordered `{label, value}` editor calling `deliver_order`).
 - Branding in UI, email templates, and `sender_name` in `supabase/config.jsonc` is **Fambygo**.
-- Client-side guards enforce price `> $0.00` (form validation, `min="0.01"`, active toggle, Buy buttons).
+- Client-side guards enforce Paddle's `$0.70` USD minimum (`MIN_PRICE_CENTS = 70` in `lib/format.ts`; form validation, `min="0.70"`, active toggle, Buy buttons, and `create-paddle-checkout` pre-check + rollback on Paddle failure).
 - Paddle dashboard: default payment link is `https://famby.bond/pay`. Checkout colors and logo are set in Paddle → Checkout → Checkout configuration → Styling (separate light and dark).
 - Top loading bar can be driven from JS with `lib/progress.ts` (`startProgress` / `stopProgress`), and completes on both pathname and query string changes. Wired into: Buy/Pay buttons, all auth forms, Resend OTP, sign out, cancel order, deliver order, admin product form, active toggle, admin orders refresh.
 
