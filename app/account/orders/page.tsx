@@ -18,9 +18,9 @@ import { cn } from "cn"
 type FilterKey = "pending" | "paid" | "delivered" | "closed" | "all"
 
 const FILTERS: { key: FilterKey; label: string }[] = [
+  { key: "delivered", label: "Delivered" },
   { key: "pending", label: "Unpaid" },
   { key: "paid", label: "Paid" },
-  { key: "delivered", label: "Delivered" },
   { key: "closed", label: "Closed" },
   { key: "all", label: "All" }
 ]
@@ -93,7 +93,7 @@ export default async function AccountOrdersPage({ searchParams }: { searchParams
         </div>
       )}
 
-      {filter === "pending" && counts.pending > 0 && (
+      {counts.pending > 0 && (
         <Card className="bg-[var(--nb-yellow)] py-0 text-black">
           <CardContent className="flex items-start gap-2.5 px-4 py-3 text-sm font-semibold">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
@@ -101,6 +101,14 @@ export default async function AccountOrdersPage({ searchParams }: { searchParams
               {counts.pending === 1
                 ? "You have an unpaid order. Pay or cancel it before placing a new order."
                 : `You have ${counts.pending} unpaid orders. Pay or cancel them before placing a new order.`}
+              {filter !== "pending" && (
+                <>
+                  {" "}
+                  <Link href="/account/orders?status=pending" className="underline underline-offset-2">
+                    View
+                  </Link>
+                </>
+              )}
             </p>
           </CardContent>
         </Card>
