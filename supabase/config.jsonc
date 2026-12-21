@@ -122,7 +122,7 @@
         "user": "resend",
         "pass": "env(RESEND_API_KEY)",
         "admin_email": "auth@famby.bond",
-        "sender_name": "Famby Shop"
+        "sender_name": "Fambygo Shop"
       },
       "template": {
         "confirmation": {
