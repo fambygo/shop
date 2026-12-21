@@ -124,7 +124,15 @@ export default function Page() {
 
   if (!transactionId) return <Message title="Nothing to pay" description="This payment link is missing its order.">{shop}</Message>
 
-  if (status === "paid") return <Message title="Payment received" description="Thank you! Your order is being prepared.">{shop}</Message>
+  if (status === "paid")
+    return (
+      <Message title="Payment received" description="Thank you! Your order is being prepared.">
+        <Button nativeButton={false} render={<Link href="/account/orders" />}>
+          View orders
+        </Button>
+        {shop}
+      </Message>
+    )
 
   if (status === "error") {
     return (
