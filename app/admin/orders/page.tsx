@@ -4,10 +4,12 @@ import { OrderStatusBadge } from "@/components/order-status-badge"
 import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { ChevronRight, Package, Search, Shield, X } from "lucide-react"
 import { RefreshOrdersButton } from "./refresh-button"
+import { Separator } from "@/components/ui/separator"
 import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { formatPrice } from "@/lib/format"
+import { Fragment } from "react"
 import Link from "next/link"
 import { cn } from "cn"
 
@@ -120,22 +122,27 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
       {error && <p className="text-sm text-destructive">Couldn&apos;t load orders: {error.message}</p>}
 
-      {visible.map((order) => (
-        <Card key={order.id} className="py-0">
-          <Link href={`/admin/orders/${order.id}`} className="flex items-center justify-between gap-2.5 px-4 py-3 transition-colors hover:bg-muted">
-            <CardContent className="min-w-0 flex-1 p-0">
-              <div className="flex items-center gap-2">
-                <CardTitle className="truncate">{order.product_name}</CardTitle>
-                <OrderStatusBadge status={order.displayStatus} />
-              </div>
-              <CardDescription className="mt-1 truncate font-mono text-xs">
-                #{shortId(order.id)} · {formatPrice(order.price_cents)} · {order.displayStatus === "paid" && order.paid_at ? `Paid ${formatOrderDate(order.paid_at)}` : formatOrderDate(order.created_at)}
-              </CardDescription>
-            </CardContent>
-            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-          </Link>
+      {visible.length > 0 && (
+        <Card className="gap-0 py-0">
+          {visible.map((order, index) => (
+            <Fragment key={order.id}>
+              {index > 0 && <Separator />}
+              <Link href={`/admin/orders/${order.id}`} className="flex items-center justify-between gap-2.5 px-4 py-3 transition-colors hover:bg-muted">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <CardTitle className="truncate">{order.product_name}</CardTitle>
+                    <OrderStatusBadge status={order.displayStatus} />
+                  </div>
+                  <CardDescription className="mt-1 truncate font-mono text-xs">
+                    #{shortId(order.id)} · {formatPrice(order.price_cents)} · {order.displayStatus === "paid" && order.paid_at ? `Paid ${formatOrderDate(order.paid_at)}` : formatOrderDate(order.created_at)}
+                  </CardDescription>
+                </div>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+              </Link>
+            </Fragment>
+          ))}
         </Card>
-      ))}
+      )}
 
       {!error && !visible.length && (
         <Card className="[--card-spacing:--spacing(4)]">
