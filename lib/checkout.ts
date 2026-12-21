@@ -1,0 +1,56 @@
+"use client"
+
+import { createClient } from "@/lib/supabase/client"
+import { useRouter } from "next/navigation"
+import { messageOf } from "@/lib/error"
+import { useState } from "react"
+import { toast } from "sonner"
+
+const MESSAGES: Record<string, string> = {
+  too_many_open_orders: "You already have 2 unpaid orders. Pay or cancel one first",
+  product_unavailable: "This product is no longer available",
+  paddle_error: "The payment provider is unavailable right now. Please try again"
+}
+
+class SignInRequired extends Error {}
+
+// Creates the order and the Paddle transaction on the server, returns the page that opens Paddle's checkout
+async function createCheckoutUrl(productId: string) {
+  const { data, error } = await createClient().functions.invoke("create-paddle-checkout", { body: { productId } })
+
+  if (error) {
+    // Non-2xx replies carry our error code as JSON, e.g. { "error": "too_many_open_orders" }
+    let code: string | undefined
+    const response = (error as { context?: unknown }).context
+    if (response instanceof Response) code = (await response.json().catch(() => null))?.error
+    if (code === "not_signed_in") throw new SignInRequired()
+    throw new Error((code && MESSAGES[code]) || "Couldn't start checkout. Please try again")
+  }
+
+  if (!data?.transactionId) throw new Error("Couldn't start checkout. Please try again")
+  return `/pay?_ptxn=${encodeURIComponent(data.transactionId)}`
+}
+
+export function useBuy(productId: string) {
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(false)
+
+  const buy = async () => {
+    setIsLoading(true)
+
+    try {
+      // Full page load on purpose: Paddle.js opens the checkout when /pay loads with ?_ptxn=
+      window.location.assign(await createCheckoutUrl(productId))
+    } catch (error: unknown) {
+      if (error instanceof SignInRequired) {
+        toast.info("Sign in to buy")
+        router.push("/auth/sign-in")
+        return
+      }
+      toast.error(messageOf(error))
+      setIsLoading(false)
+    }
+  }
+
+  return { buy, isLoading }
+}

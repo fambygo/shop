@@ -23,7 +23,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </CardHeader>
       <CardFooter className="flex-col items-stretch gap-3 font-mono">
         <span>{formatPrice(p.price)}</span>
-        <ProductBuy name={p.name} price={p.price} />
+        <ProductBuy id={p.id} price={p.price} />
       </CardFooter>
     </Card>
   )
