@@ -2,12 +2,14 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { SubmitEvent, useState } from "react"
 import { useRouter } from "next/navigation"
+import { LogIn } from "lucide-react"
 import { toast } from "sonner"
 import Link from "next/link"
 
@@ -37,7 +39,9 @@ export default function Page() {
   }
 
   return (
-    <Card className="w-full max-w-sm mx-auto">
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
+      <PageBreadcrumb items={[{ label: "Sign in", icon: LogIn }]} />
+      <Card className="w-full">
       <CardHeader>
         <CardTitle className="font-medium text-lg tracking-normal">Sign in</CardTitle>
         <CardDescription>Enter your email below to sign in to your account</CardDescription>
@@ -75,5 +79,6 @@ export default function Page() {
         </form>
       </CardContent>
     </Card>
+    </div>
   )
 }

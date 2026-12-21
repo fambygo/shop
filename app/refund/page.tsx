@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
+import { RotateCcw } from "lucide-react"
 import type { Metadata } from "next"
-import Link from "next/link"
 
 export const metadata: Metadata = {
   title: "Refund Policy | Fambygo Shop"
@@ -9,9 +10,7 @@ export const metadata: Metadata = {
 export default function RefundPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
-      <Link href="/" className="w-fit text-xs font-semibold text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
-        &larr; Back to shop
-      </Link>
+      <PageBreadcrumb items={[{ label: "Refund", icon: RotateCcw }]} />
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Refund Policy</CardTitle>

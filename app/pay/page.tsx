@@ -1,10 +1,12 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { paddleEnv, paddleToken } from "@/lib/creds"
 import { useEffect, useState, type ReactNode } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { CreditCard } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
 
@@ -43,13 +45,16 @@ type Status = "opening" | "ready" | "paid" | "error"
 
 function Message({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
   return (
-    <Card className="w-full max-w-sm mx-auto">
-      <CardHeader>
-        <CardTitle className="font-medium text-lg tracking-normal">{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      {children && <CardContent className="flex flex-col gap-2.5">{children}</CardContent>}
-    </Card>
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
+      <PageBreadcrumb items={[{ label: "Checkout", icon: CreditCard }]} />
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="font-medium text-lg tracking-normal">{title}</CardTitle>
+          <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        {children && <CardContent className="flex flex-col gap-2.5">{children}</CardContent>}
+      </Card>
+    </div>
   )
 }
 
@@ -144,15 +149,18 @@ export default function Page() {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle className="font-medium text-lg tracking-normal">Complete your payment</CardTitle>
-        <CardDescription>Your order is saved for 24 hours.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {status === "opening" && <p className="mb-2 text-sm text-muted-foreground">Loading secure checkout...</p>}
-        <div className={FRAME_CLASS} />
-      </CardContent>
-    </Card>
+    <div className="mx-auto flex w-full max-w-md flex-col gap-3">
+      <PageBreadcrumb items={[{ label: "Checkout", icon: CreditCard }]} />
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="font-medium text-lg tracking-normal">Complete your payment</CardTitle>
+          <CardDescription>Your order is saved for 24 hours.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {status === "opening" && <p className="mb-2 text-sm text-muted-foreground">Loading secure checkout...</p>}
+          <div className={FRAME_CLASS} />
+        </CardContent>
+      </Card>
+    </div>
   )
 }

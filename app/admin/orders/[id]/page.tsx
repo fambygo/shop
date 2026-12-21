@@ -1,14 +1,14 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { formatOrderDate, getDisplayStatus, parseCredentialFields } from "@/lib/orders"
+import { formatOrderDate, getDisplayStatus, parseCredentialFields, shortId } from "@/lib/orders"
 import { OrderStatusBadge } from "@/components/order-status-badge"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
+import { Package, ReceiptText, Shield } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import { CopyButton } from "@/components/copy-button"
 import { createClient } from "@/lib/supabase/server"
 import { DeliverForm } from "../deliver-form"
 import { formatPrice } from "@/lib/format"
 import { notFound } from "next/navigation"
-import { ArrowLeft } from "lucide-react"
-import Link from "next/link"
 
 function DetailRow({ label, value, copy }: { label: string; value: string; copy?: boolean }) {
   return (
@@ -41,10 +41,13 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <Link href="/admin/orders" className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline">
-          <ArrowLeft className="size-3.5" />
-          Orders
-        </Link>
+        <PageBreadcrumb
+          items={[
+            { label: "Admin", href: "/admin", icon: Shield },
+            { label: "Orders", href: "/admin/orders", icon: Package },
+            { label: `#${shortId(order.id)}`, icon: ReceiptText }
+          ]}
+        />
         <div className="flex items-center justify-between gap-2">
           <h1 className="truncate text-xl">{order.product_name}</h1>
           <OrderStatusBadge status={status} />

@@ -1,4 +1,5 @@
-import { ChevronRight, Package } from "lucide-react"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
+import { ChevronRight, Package, Shield } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import Link from "next/link"
@@ -6,6 +7,7 @@ import Link from "next/link"
 export default function AdminPage() {
   return (
     <div className="w-full max-w-sm flex flex-col mx-auto gap-2.5">
+      <PageBreadcrumb items={[{ label: "Admin", icon: Shield }]} />
       <div>
         <h1 className="text-xl">Admin</h1>
         <p className="text-sm text-muted-foreground">Only admins can see this page.</p>
