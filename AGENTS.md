@@ -42,7 +42,8 @@ Statuses: `pending` → `paid` → `delivered`, plus `expired`, `canceled`. A pa
 ### Frontend
 
 - `lib/checkout.ts` (`useBuy`, `usePayOrder`), `lib/orders.ts` (status meta, credential parser, UTC date formatter), `components/order-status-badge.tsx`, `components/copy-button.tsx`, `components/buy-button.tsx` (optional `label`), `components/product-buy.tsx` (quantity stepper removed on purpose), `app/pay/page.tsx` (inline checkout, states: opening / paid / error, link to `/account/orders`).
-- Homepage (`app/page.tsx`, `components/product-catalog.tsx`): client-side live search + icon-only sort button (`ArrowUpDown`) using the official shadcn `base-rhea` `components/ui/select.tsx` (optional `showIcon` prop), synced to `?q=` and `?sort=` via `window.history.replaceState` (no price filter chips). Root page only has a `<footer>` linking to `/privacy`, `/terms`, and `/refund`.
+- Homepage (`app/page.tsx`, `components/product-catalog.tsx`): client-side live search + icon-only sort button (`ArrowUpDown`) using the official shadcn `base-rhea` `components/ui/select.tsx` (optional `showIcon` prop), synced to `?q=` and `?sort=` via `window.history.replaceState` (no price filter chips).
+- Layout footer (`app/layout.tsx`): `Header` + `main` sit inside a `flex min-h-dvh flex-col` wrapper (`flex-1` on `main`) so the `<footer>` (Privacy, Terms, Refund links) and its `border-t-2` divider sit just below the viewport on short pages and flow normally after content on long pages (pure Tailwind, no JS).
 - Legal placeholder pages: `app/privacy/page.tsx`, `app/terms/page.tsx`, `app/refund/page.tsx` (neubrutalism `Card` drafts with `[...]` placeholders to replace before Paddle live review).
 - `components/header.tsx`: sticky `z-40` so scrolled content stays behind the header.
 - Buyer order history: `app/account/orders/page.tsx` & `order-actions.tsx` (Pay now, Cancel with confirmation, Copy / Copy all credentials with `select-text`, Buy again on expired/canceled orders).
