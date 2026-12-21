@@ -91,9 +91,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
             {order.paddle_events.map((event) => (
-              <div key={event.event_id} className="flex items-center justify-between gap-2 border-2 border-border bg-muted px-3 py-2 text-xs">
+              <div key={event.event_id} className="flex flex-col gap-1 border-2 border-border bg-muted px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-2">
                 <div className="min-w-0">
-                  <p className="font-mono font-bold">{event.event_type}</p>
+                  <p className="truncate font-mono font-bold">{event.event_type}</p>
                   <p className="truncate font-mono text-muted-foreground">{event.event_id}</p>
                 </div>
                 <span className="shrink-0 text-muted-foreground">{formatOrderDate(event.occurred_at)}</span>
