@@ -5,13 +5,23 @@ import { paddleEnv, paddleToken } from "@/lib/creds"
 import { useEffect, useState, type ReactNode } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { useTheme } from "next-themes"
 import Link from "next/link"
 
 type PaddleEvent = { name?: string }
+type CheckoutSettings = {
+  displayMode: "inline"
+  variant: "one-page"
+  theme: "light" | "dark"
+  locale: string
+  frameTarget: string
+  frameInitialHeight: string
+  frameStyle: string
+}
 type PaddleJs = {
   Environment: { set: (environment: "sandbox" | "production") => void }
-  Initialize: (options: { token: string; eventCallback?: (event: PaddleEvent) => void }) => void
-  Checkout: { open: (options: { transactionId: string }) => void }
+  Initialize: (options: { token: string; eventCallback?: (event: PaddleEvent) => void; checkout?: { settings: CheckoutSettings } }) => void
+  Checkout: { open: (options: { transactionId: string; settings?: CheckoutSettings }) => void }
 }
 
 declare global {
@@ -21,13 +31,15 @@ declare global {
 }
 
 const SCRIPT_SRC = "https://cdn.paddle.com/paddle/v2/paddle.js"
+// Paddle draws the inline checkout inside the element with this class
+const FRAME_CLASS = "checkout-container"
 
 // Paddle.js is initialised once per page load; these outlive the component so a revisit doesn't initialise it twice
 let initialized = false
 let openedFor: string | null = null
 let onEvent: ((event: PaddleEvent) => void) | null = null
 
-type Status = "opening" | "closed" | "paid" | "error"
+type Status = "opening" | "ready" | "paid" | "error"
 
 function Message({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
   return (
@@ -43,16 +55,17 @@ function Message({ title, description, children }: { title: string; description:
 
 export default function Page() {
   const transactionId = useSearchParams().get("_ptxn")
+  const { resolvedTheme } = useTheme()
   const [status, setStatus] = useState<Status>("opening")
 
   useEffect(() => {
-    if (!transactionId) return
+    // Wait until the site theme is known so the checkout opens in the matching light or dark mode
+    if (!transactionId || !resolvedTheme) return
     let cancelled = false
 
     onEvent = (event) => {
       if (event.name === "checkout.completed") setStatus("paid")
-      // closing the window after paying must not undo "paid"
-      else if (event.name === "checkout.closed") setStatus((current) => (current === "paid" ? current : "closed"))
+      else if (event.name === "checkout.loaded") setStatus((current) => (current === "paid" ? current : "ready"))
     }
 
     const start = () => {
@@ -65,14 +78,24 @@ export default function Page() {
       if (openedFor === transactionId) return
       openedFor = transactionId
 
+      const settings: CheckoutSettings = {
+        displayMode: "inline",
+        variant: "one-page",
+        theme: resolvedTheme === "dark" ? "dark" : "light",
+        locale: "en",
+        frameTarget: FRAME_CLASS,
+        frameInitialHeight: "450",
+        frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;"
+      }
+
       if (initialized) {
-        paddle.Checkout.open({ transactionId })
+        paddle.Checkout.open({ transactionId, settings })
         return
       }
       initialized = true
       if (paddleEnv === "sandbox") paddle.Environment.set("sandbox")
-      // With ?_ptxn= in the URL, Paddle.js opens the checkout for that transaction by itself
-      paddle.Initialize({ token: paddleToken, eventCallback: (event) => onEvent?.(event) })
+      // With ?_ptxn= in the URL, Paddle.js opens the checkout for that transaction by itself, using these settings
+      paddle.Initialize({ token: paddleToken, eventCallback: (event) => onEvent?.(event), checkout: { settings } })
     }
 
     if (window.Paddle) {
@@ -91,7 +114,7 @@ export default function Page() {
       cancelled = true
       onEvent = null
     }
-  }, [transactionId])
+  }, [transactionId, resolvedTheme])
 
   const shop = (
     <Button variant="outline" nativeButton={false} render={<Link href="/" />}>
@@ -103,15 +126,6 @@ export default function Page() {
 
   if (status === "paid") return <Message title="Payment received" description="Thank you! Your order is being prepared.">{shop}</Message>
 
-  if (status === "closed") {
-    return (
-      <Message title="Checkout closed" description="Your order is saved. You can finish paying within 24 hours.">
-        <Button onClick={() => window.location.reload()}>Pay now</Button>
-        {shop}
-      </Message>
-    )
-  }
-
   if (status === "error") {
     return (
       <Message title="Couldn't open checkout" description="Reload the page to try again.">
@@ -121,5 +135,16 @@ export default function Page() {
     )
   }
 
-  return <Message title="Opening checkout..." description="A secure payment window will open. If nothing appears, reload this page." />
+  return (
+    <Card className="w-full max-w-md mx-auto">
+      <CardHeader>
+        <CardTitle className="font-medium text-lg tracking-normal">Complete your payment</CardTitle>
+        <CardDescription>Your order is saved for 24 hours.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {status === "opening" && <p className="mb-2 text-sm text-muted-foreground">Loading secure checkout...</p>}
+        <div className={FRAME_CLASS} />
+      </CardContent>
+    </Card>
+  )
 }
