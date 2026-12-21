@@ -1,6 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { OTPInput, REGEXP_ONLY_DIGITS } from "input-otp"
 import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
@@ -8,6 +9,7 @@ import { redirect, useSearchParams } from "next/navigation"
 import { Slot } from "@/components/ui/otp-slot"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
+import { ShieldCheck } from "lucide-react"
 import { toast } from "sonner"
 
 export default function Page() {
@@ -77,7 +79,9 @@ export default function Page() {
   }
 
   return (
-    <Card className="w-full max-w-sm mx-auto">
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
+      <PageBreadcrumb items={[{ label: "Verify", icon: ShieldCheck }]} />
+      <Card className="w-full">
       <CardHeader>
         <CardTitle className="font-medium text-lg tracking-normal">Verify one time passcode</CardTitle>
         <CardDescription>
@@ -113,5 +117,6 @@ export default function Page() {
         )}
       </CardContent>
     </Card>
+    </div>
   )
 }

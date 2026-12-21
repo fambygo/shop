@@ -1,7 +1,8 @@
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
 import { formatOrderDate, getDisplayStatus, shortId, type OrderStatus } from "@/lib/orders"
 import { OrderStatusBadge } from "@/components/order-status-badge"
-import { ArrowLeft, ChevronRight, Search, X } from "lucide-react"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
+import { ChevronRight, Package, Search, Shield, X } from "lucide-react"
 import { RefreshOrdersButton } from "./refresh-button"
 import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
@@ -73,10 +74,12 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-col gap-1">
-          <Link href="/admin" className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline">
-            <ArrowLeft className="size-3.5" />
-            Admin
-          </Link>
+          <PageBreadcrumb
+            items={[
+              { label: "Admin", href: "/admin", icon: Shield },
+              { label: "Orders", icon: Package }
+            ]}
+          />
           <h1 className="text-xl">Orders</h1>
           <p className="text-sm text-muted-foreground">Deliver credentials for paid orders or edit delivered ones.</p>
         </div>

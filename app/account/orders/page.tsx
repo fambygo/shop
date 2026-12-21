@@ -1,15 +1,16 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { formatOrderDate, getDisplayStatus, parseCredentialFields, shortId } from "@/lib/orders"
 import { OrderStatusBadge } from "@/components/order-status-badge"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { CopyButton } from "@/components/copy-button"
 import { PendingOrderActions } from "./order-actions"
 import { BuyButton } from "@/components/buy-button"
 import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
+import { Package, User } from "lucide-react"
 import { formatPrice } from "@/lib/format"
 import { Image } from "@/components/image"
-import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 
 export default async function AccountOrdersPage() {
@@ -29,10 +30,12 @@ export default async function AccountOrdersPage() {
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <Link href="/account" className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline">
-          <ArrowLeft className="size-3.5" />
-          Account
-        </Link>
+        <PageBreadcrumb
+          items={[
+            { label: "Account", href: "/account", icon: User },
+            { label: "Orders", icon: Package }
+          ]}
+        />
         <h1 className="text-xl">Your orders</h1>
         <p className="text-sm text-muted-foreground">Track payments and access delivered credentials.</p>
       </div>

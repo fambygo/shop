@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CopyButton } from "@/components/copy-button"
-import { ChevronRight, Package } from "lucide-react"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
+import { ChevronRight, Package, User } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
@@ -14,6 +15,7 @@ export default async function ProtectedPage() {
 
   return (
     <div className="w-full max-w-sm flex flex-col mx-auto gap-2.5">
+      <PageBreadcrumb items={[{ label: "Account", icon: User }]} />
       <div>
         <h1 className="text-xl">Manage your account</h1>
         <div className="flex items-center gap-1">

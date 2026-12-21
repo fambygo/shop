@@ -46,6 +46,7 @@ Statuses: `pending` → `paid` → `delivered`, plus `expired`, `canceled`. A pa
 - Layout footer (`app/layout.tsx`): `Header` + `main` sit inside a `flex min-h-dvh flex-col` wrapper (`flex-1` on `main`) so the `<footer>` (Privacy, Terms, Refund links) and its `border-t-2` divider sit just below the viewport on short pages and flow normally after content on long pages (pure Tailwind, no JS).
 - Legal placeholder pages: `app/privacy/page.tsx`, `app/terms/page.tsx`, `app/refund/page.tsx` (neubrutalism `Card` drafts with `[...]` placeholders to replace before Paddle live review).
 - `components/header.tsx`: sticky `z-40` so scrolled content stays behind the header.
+- Breadcrumbs (`components/ui/breadcrumb.tsx`, `components/page-breadcrumb.tsx`): official shadcn `base-rhea` `Breadcrumb` with `lucide-react` icons on every page except `/` (always starting with `Home` → Shop).
 - Buyer order history: `app/account/orders/page.tsx` & `order-actions.tsx` (Pay now, Cancel with confirmation, Copy / Copy all credentials with `select-text`, Buy again on expired/canceled orders).
 - Admin orders: `app/admin/orders/page.tsx` (filter tabs with counts, search, refresh), `app/admin/orders/[id]/page.tsx` (copyable IDs, webhook events), `deliver-form.tsx` (ordered `{label, value}` editor calling `deliver_order`).
 - Branding in UI, email templates, and `sender_name` in `supabase/config.jsonc` is **Fambygo Shop**.

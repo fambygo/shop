@@ -1,5 +1,7 @@
 import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
+import { PageBreadcrumb } from "@/components/page-breadcrumb"
 import { CopyButton } from "@/components/copy-button"
+import { Shield, ShoppingBag } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { ActiveToggle } from "./active-toggle"
 import { formatPrice } from "@/lib/format"
@@ -12,6 +14,12 @@ export default async function AdminProductsPage() {
 
   return (
     <div className="w-full max-w-sm flex flex-col mx-auto gap-2.5">
+      <PageBreadcrumb
+        items={[
+          { label: "Admin", href: "/admin", icon: Shield },
+          { label: "Products", icon: ShoppingBag }
+        ]}
+      />
       <div>
         <h1 className="text-xl">Products</h1>
         <p className="text-sm text-muted-foreground">Drafts are only visible to admins.</p>
