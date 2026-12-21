@@ -8,6 +8,7 @@ import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
 import { Textarea } from "@/components/ui/textarea"
 import { Database } from "@/lib/supabase/database"
+import { CopyButton } from "@/components/copy-button"
 import { Button } from "@/components/ui/button"
 import { Image } from "@/components/image"
 import { Input } from "@/components/ui/input"
@@ -58,7 +59,7 @@ export function ProductForm({ product }: { product?: Product }) {
 
     try {
       const cents = Math.round(Number(price) * 100)
-      if (!Number.isFinite(cents) || cents < 0) throw new Error("Enter a valid price")
+      if (!price.trim() || !Number.isFinite(cents) || cents <= 0) throw new Error("Price must be greater than $0.00")
 
       const id = product?.id ?? crypto.randomUUID()
       const path = `${id}.webp`
@@ -151,19 +152,25 @@ export function ProductForm({ product }: { product?: Product }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="slug">Slug</FieldLabel>
-              <Input
-                id="slug"
-                required
-                readOnly={!!product}
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                title="Lowercase letters, numbers and single dashes"
-                value={slug}
-                onChange={(e) => {
-                  setSlug(e.target.value)
-                  setSlugEdited(true)
-                }}
-              />
-              <FieldDescription>Public link: /product/{slug || "your-slug"}</FieldDescription>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="slug"
+                  required
+                  readOnly={!!product}
+                  pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                  title="Lowercase letters, numbers and single dashes"
+                  value={slug}
+                  onChange={(e) => {
+                    setSlug(e.target.value)
+                    setSlugEdited(true)
+                  }}
+                />
+                {slug.trim() && <CopyButton value={slug.trim()} label="slug" variant="outline" size="icon" className="shrink-0" />}
+              </div>
+              <FieldDescription className="flex items-center gap-1">
+                <span className="min-w-0 truncate">Public link: /product/{slug || "your-slug"}</span>
+                {slug.trim() && <CopyButton value={`/product/${slug.trim()}`} label="product link" asUrl variant="ghost" size="icon-xs" className="shrink-0" />}
+              </FieldDescription>
               <FieldDescription className="text-destructive">{product ? "The slug can't be changed." : "Warning: the slug can't be changed after the product is created."}</FieldDescription>
             </Field>
             <Field>
@@ -172,8 +179,8 @@ export function ProductForm({ product }: { product?: Product }) {
             </Field>
             <Field>
               <FieldLabel htmlFor="price">Price (USD)</FieldLabel>
-              <Input id="price" type="number" inputMode="decimal" step="0.01" min="0" required value={price} onChange={(e) => setPrice(e.target.value)} />
-              <FieldDescription>In dollars, e.g. 9.99. Stored in cents.</FieldDescription>
+              <Input id="price" type="number" inputMode="decimal" step="0.01" min="0.01" required value={price} onChange={(e) => setPrice(e.target.value)} />
+              <FieldDescription>In dollars, e.g. 9.99. Must be greater than 0. Stored in cents.</FieldDescription>
             </Field>
             <Field>
               <FieldLabel htmlFor="image">Image</FieldLabel>

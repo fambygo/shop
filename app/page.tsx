@@ -33,7 +33,7 @@ export default async function HomePage() {
             </CardHeader>
             <CardFooter className="mt-auto flex items-center justify-between gap-2 font-mono">
               <span>{formatPrice(p.price)}</span>
-              <BuyButton id={p.id} />
+              <BuyButton id={p.id} price={p.price} />
             </CardFooter>
           </Card>
         )
