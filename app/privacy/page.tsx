@@ -4,7 +4,7 @@ import { ShieldCheck } from "lucide-react"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Fambygo Shop"
+  title: "Privacy Policy | Fambygo"
 }
 
 export default function PrivacyPage() {
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <section className="flex flex-col gap-1.5">
             <h2 className="text-base">1. Who we are</h2>
             <p className="text-muted-foreground">
-              Fambygo Shop (<span className="font-mono text-foreground">famby.bond</span>) is operated by{" "}
+              Fambygo (<span className="font-mono text-foreground">famby.bond</span>) is operated by{" "}
               <span className="font-semibold text-foreground">[Legal Name]</span>, located in{" "}
               <span className="font-semibold text-foreground">[Country / Jurisdiction]</span>.
             </p>

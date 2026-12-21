@@ -5,7 +5,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | Fambygo Shop"
+  title: "Terms & Conditions | Fambygo"
 }
 
 export default function TermsPage() {
@@ -25,7 +25,7 @@ export default function TermsPage() {
           <section className="flex flex-col gap-1.5">
             <h2 className="text-base">1. Overview</h2>
             <p className="text-muted-foreground">
-              These Terms &amp; Conditions govern your use of Fambygo Shop (<span className="font-mono text-foreground">famby.bond</span>),
+              These Terms &amp; Conditions govern your use of Fambygo (<span className="font-mono text-foreground">famby.bond</span>),
               operated by <span className="font-semibold text-foreground">[Legal Name]</span>. By creating an account or placing an order, you
               agree to these terms.
             </p>

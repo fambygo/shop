@@ -13,7 +13,7 @@ const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], 
 const spaceMono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-mono" })
 const syne = Syne({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-display" })
 
-export const metadata: Metadata = { title: "Fambygo Shop" }
+export const metadata: Metadata = { title: "Fambygo" }
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning className={cn("font-sans", inter.variable, spaceGrotesk.variable, spaceMono.variable, syne.variable)}>
