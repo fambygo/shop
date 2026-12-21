@@ -42,6 +42,9 @@ Statuses: `pending` → `paid` → `delivered`, plus `expired`, `canceled`. A pa
 ### Frontend
 
 - `lib/checkout.ts` (`useBuy`, `usePayOrder`), `lib/orders.ts` (status meta, credential parser, UTC date formatter), `components/order-status-badge.tsx`, `components/copy-button.tsx`, `components/buy-button.tsx` (optional `label`), `components/product-buy.tsx` (quantity stepper removed on purpose), `app/pay/page.tsx` (inline checkout, states: opening / paid / error, link to `/account/orders`).
+- Homepage (`app/page.tsx`, `components/product-catalog.tsx`): client-side live search + icon-only sort button (`ArrowUpDown`) using the official shadcn `base-rhea` `components/ui/select.tsx` (optional `showIcon` prop), synced to `?q=` and `?sort=` via `window.history.replaceState` (no price filter chips). Root page only has a `<footer>` linking to `/privacy`, `/terms`, and `/refund`.
+- Legal placeholder pages: `app/privacy/page.tsx`, `app/terms/page.tsx`, `app/refund/page.tsx` (neubrutalism `Card` drafts with `[...]` placeholders to replace before Paddle live review).
+- `components/header.tsx`: sticky `z-40` so scrolled content stays behind the header.
 - Buyer order history: `app/account/orders/page.tsx` & `order-actions.tsx` (Pay now, Cancel with confirmation, Copy / Copy all credentials with `select-text`, Buy again on expired/canceled orders).
 - Admin orders: `app/admin/orders/page.tsx` (filter tabs with counts, search, refresh), `app/admin/orders/[id]/page.tsx` (copyable IDs, webhook events), `deliver-form.tsx` (ordered `{label, value}` editor calling `deliver_order`).
 - Branding in UI, email templates, and `sender_name` in `supabase/config.jsonc` is **Fambygo Shop**.
@@ -55,8 +58,9 @@ Test cards: `4242 4242 4242 4242` (success), `4000 0038 0000 0446` (3DS), `4000 
 
 ## Current status
 
-- Grants migration (`20261221040000_service_role_grants.sql`) applied and `lib/supabase/database.ts` regenerated (PRs #1–#3 merged).
-- Buyer order history (`/account/orders`), admin orders queue/detail/delivery (`/admin/orders`, `/admin/orders/[id]`), unpaid order actions (Pay now, Cancel, reuse existing open order on repeat Buy), copy buttons, and `Fambygo Shop` UI/template naming are all built and merged.
+- Grants migration (`20261221040000_service_role_grants.sql`) applied and `lib/supabase/database.ts` regenerated (PRs #1–#5 merged).
+- Buyer order history (`/account/orders`), admin orders queue/detail/delivery (`/admin/orders`, `/admin/orders/[id]`), unpaid order actions (Pay now, Cancel, reuse existing open order on repeat Buy), copy buttons, `Fambygo Shop` UI/template naming, and homepage search/sort are all built.
+- Latest branch updates (`arena/b336ec6a-famby-shop`, not yet merged to `main`): sticky header `z-40` fix, official shadcn `base-rhea` `components/ui/select.tsx`, simplified mobile search + icon-only sort row (price filter & `SlidersHorizontal` removed), root-only footer, and placeholder `/privacy`, `/terms`, and `/refund` pages.
 - Webhook works and takes about 2.2 s (Paddle's limit is 5 s). Functions run in the US, the database is in Seoul.
 - Run `supabase config push` to push the updated `Fambygo Shop` `sender_name` and email templates to Supabase.
 
@@ -68,7 +72,8 @@ Test cards: `4242 4242 4242 4242` (success), `4000 0038 0000 0446` (3DS), `4000 
 ## Before going live (risks)
 
 - **Paddle approval is the big risk.** Paddle's acceptable use policy restricts reseller products and reselling without a reseller certificate. What the credentials are for was never answered. Test product names (for example "Play Point account Uk") suggest account sales, which may not be accepted. Check this before building further.
-- Paddle pays out monthly, no on-demand withdrawal. Whether Bangladesh is supported as a seller country was not confirmed.
+- Paddle pays out monthly, no on-demand withdrawal. Bangladesh is not on Paddle's unsupported-countries list (payouts via SWIFT `$15` fee or Payoneer; BDT is not a payout currency), though individual approval still goes through verification.
+- `/privacy`, `/terms`, and `/refund` are currently placeholder drafts — replace all `[...]` details (legal name/brand, support email, jurisdiction, product/delivery, refund rules) before submitting for Paddle domain approval.
 - Live setup: approve the website and set the live default payment link, create live API key and client-side token, set `paddleEnv` to `"production"` in `lib/creds.ts`, new live notification destination (usage type "Platform"), set the live secrets in Supabase.
 
 ## Known limits
