@@ -8,7 +8,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 const MESSAGES: Record<string, string> = {
-  too_many_open_orders: "You already have 2 unpaid orders. Pay or cancel one first",
+  too_many_open_orders: "You already have an unpaid order. Pay or cancel it first",
   product_unavailable: "This product is no longer available",
   order_not_found: "Order not found",
   order_not_open: "This order is no longer open for payment",
