@@ -4,6 +4,7 @@ import { TopProgress } from "@/components/top-progress"
 import { Header } from "@/components/header"
 import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
+import Link from "next/link"
 import { cn } from "@/lib/utils"
 import "./globals.css"
 
@@ -19,8 +20,21 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <TopProgress />
-          <Header />
-          <main className="p-4">{children}</main>
+          <div className="flex min-h-dvh flex-col">
+            <Header />
+            <main className="flex-1 p-4">{children}</main>
+          </div>
+          <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t-2 border-border p-4 text-xs font-semibold text-muted-foreground">
+            <Link href="/privacy" className="underline-offset-2 hover:text-foreground hover:underline">
+              Privacy
+            </Link>
+            <Link href="/terms" className="underline-offset-2 hover:text-foreground hover:underline">
+              Terms
+            </Link>
+            <Link href="/refund" className="underline-offset-2 hover:text-foreground hover:underline">
+              Refund
+            </Link>
+          </footer>
           <Toaster position="top-center" swipeDirections={["left", "right", "top"]} />
         </ThemeProvider>
       </body>
