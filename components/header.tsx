@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { HeaderButton } from "./header-button"
 import { ThemeToggler } from "./theme-toggler"
-import Link from "next/link"
 
 export async function Header() {
   const supabase = await createClient()
@@ -14,9 +13,7 @@ export async function Header() {
     <header className="sticky top-0 z-40 flex items-center justify-between border-b-2 bg-background p-2.5 select-none">
       <div className="flex items-center gap-2.5">
         <ThemeToggler />
-        <Link href="/">
-          <h1 className="font-mono">Fambygo</h1>
-        </Link>
+        <h1 className="font-mono">Fambygo</h1>
       </div>
       <HeaderButton initialUser={user} initialIsAdmin={isAdmin} />
     </header>
