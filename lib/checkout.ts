@@ -1,5 +1,6 @@
 "use client"
 
+import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 import { messageOf } from "@/lib/error"
@@ -37,6 +38,7 @@ export function useBuy(productId: string) {
 
   const buy = async () => {
     setIsLoading(true)
+    startProgress()
 
     try {
       // Full page load on purpose: Paddle.js opens the checkout when /pay loads with ?_ptxn=
@@ -44,9 +46,11 @@ export function useBuy(productId: string) {
     } catch (error: unknown) {
       if (error instanceof SignInRequired) {
         toast.info("Sign in to buy")
+        // the route change finishes the bar
         router.push("/auth/sign-in")
         return
       }
+      stopProgress()
       toast.error(messageOf(error))
       setIsLoading(false)
     }

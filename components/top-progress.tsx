@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation"
 
 const SAFETY_MS = 10000
 
-// NProgress-style top bar. A click on an internal link starts it, it trickles toward 90%,
-// and it finishes when the pathname changes (or after a safety timeout).
+// NProgress-style top bar. A click on an internal link starts it (or lib/progress.ts for buttons),
+// it trickles toward 90%, and it finishes when the pathname changes (or after a safety timeout).
 export function TopProgress() {
   const pathname = usePathname()
   const [progress, setProgress] = useState(0)
@@ -61,9 +61,14 @@ export function TopProgress() {
     document.addEventListener("click", onClick)
     // Back/forward can also cancel a pending navigation without changing the path
     window.addEventListener("popstate", done)
+    // Work that isn't a link click (a button calling the server) drives the bar through lib/progress.ts
+    window.addEventListener("top-progress:start", start)
+    window.addEventListener("top-progress:done", done)
     return () => {
       document.removeEventListener("click", onClick)
       window.removeEventListener("popstate", done)
+      window.removeEventListener("top-progress:start", start)
+      window.removeEventListener("top-progress:done", done)
     }
   }, [start, done])
 
