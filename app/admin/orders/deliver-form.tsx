@@ -94,14 +94,14 @@ export function DeliverForm({ orderId, initialFields, isDelivered }: { orderId: 
               <div key={row.id} className="flex flex-col gap-2.5 border-2 border-border bg-muted p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold text-muted-foreground">Field {index + 1}</span>
-                  <div className="flex items-center gap-1">
-                    <Button type="button" variant="outline" size="icon-xs" disabled={isLoading || index === 0} onClick={() => moveRow(index, -1)} aria-label={`Move field ${index + 1} up`}>
+                  <div className="flex items-center gap-2 [--nb-lift:-1px] [--nb-offset-hover:4px_4px_0_0] [--nb-offset:var(--nb-offset-sm)] [--nb-press:2px]">
+                    <Button type="button" variant="outline" size="icon-sm" disabled={isLoading || index === 0} onClick={() => moveRow(index, -1)} aria-label={`Move field ${index + 1} up`}>
                       <ArrowUp />
                     </Button>
-                    <Button type="button" variant="outline" size="icon-xs" disabled={isLoading || index === rows.length - 1} onClick={() => moveRow(index, 1)} aria-label={`Move field ${index + 1} down`}>
+                    <Button type="button" variant="outline" size="icon-sm" disabled={isLoading || index === rows.length - 1} onClick={() => moveRow(index, 1)} aria-label={`Move field ${index + 1} down`}>
                       <ArrowDown />
                     </Button>
-                    <Button type="button" variant="destructive" size="icon-xs" disabled={isLoading || rows.length <= 1} onClick={() => removeRow(row.id)} aria-label={`Remove field ${index + 1}`}>
+                    <Button type="button" variant="destructive" size="icon-sm" disabled={isLoading || rows.length <= 1} onClick={() => removeRow(row.id)} aria-label={`Remove field ${index + 1}`}>
                       <Trash2 />
                     </Button>
                   </div>
