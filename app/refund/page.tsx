@@ -14,7 +14,7 @@ export default function RefundPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Refund Policy</CardTitle>
-          <CardDescription>Last updated: December 21, 2026</CardDescription>
+          <CardDescription>Last updated: December 25, 2026</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 text-sm leading-relaxed">
           <p className="border-2 border-border bg-[var(--nb-yellow)] px-3 py-2 text-xs font-semibold text-black">
@@ -46,7 +46,7 @@ export default function RefundPage() {
           <section className="flex flex-col gap-1.5">
             <h2 className="text-base">4. How to request a refund</h2>
             <p className="text-muted-foreground">
-              Email <span className="font-semibold text-foreground">[Support Email]</span> with your Order ID, the email address on your
+              Email <span className="font-semibold text-foreground">hello@famby.bond</span> with your Order ID, the email address on your
               account, and a brief description of the issue. We aim to respond within{" "}
               <span className="font-semibold text-foreground">[Response Time, e.g. 24–48 hours]</span>.
             </p>

@@ -15,7 +15,7 @@ export default function TermsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Terms &amp; Conditions</CardTitle>
-          <CardDescription>Last updated: December 21, 2026</CardDescription>
+          <CardDescription>Last updated: December 25, 2026</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 text-sm leading-relaxed">
           <p className="border-2 border-border bg-[var(--nb-yellow)] px-3 py-2 text-xs font-semibold text-black">
@@ -58,7 +58,9 @@ export default function TermsPage() {
           </section>
 
           <section className="flex flex-col gap-1.5">
-            <h2 className="text-base">5. Refunds</h2>
+            <h2 className="text-base">
+              5. Refunds
+            </h2>
             <p className="text-muted-foreground">
               Refund eligibility is described in our{" "}
               <Link href="/refund" className="font-semibold text-foreground underline underline-offset-2">
@@ -71,7 +73,7 @@ export default function TermsPage() {
           <section className="flex flex-col gap-1.5">
             <h2 className="text-base">6. Contact</h2>
             <p className="text-muted-foreground">
-              For questions about these terms, email <span className="font-semibold text-foreground">[Support Email]</span>. Governed by the laws
+              For questions about these terms, email <span className="font-semibold text-foreground">hello@famby.bond</span>. Governed by the laws
               of <span className="font-semibold text-foreground">[Country / Jurisdiction]</span>.
             </p>
           </section>

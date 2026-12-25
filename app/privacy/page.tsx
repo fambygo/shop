@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-2xl">Privacy Policy</CardTitle>
-          <CardDescription>Last updated: December 21, 2026</CardDescription>
+          <CardDescription>Last updated: December 25, 2026</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4 text-sm leading-relaxed">
           <p className="border-2 border-border bg-[var(--nb-yellow)] px-3 py-2 text-xs font-semibold text-black">
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
           <section className="flex flex-col gap-1.5">
             <h2 className="text-base">3. How we use third-party services</h2>
             <p className="text-muted-foreground">
-              We use Supabase for authentication and database storage, Paddle as our Merchant of Record for checkout and billing, and Cloudflare
+              We use Supabase for authentication and database storage, Paddle as our Merchant of Record for checkout and billing, and Vercel
               for hosting and static asset delivery. [List any other analytics or support tools, or state none.]
             </p>
           </section>
@@ -58,14 +58,14 @@ export default function PrivacyPage() {
             <h2 className="text-base">5. Data retention and deletion</h2>
             <p className="text-muted-foreground">
               We keep account and order records as needed to provide the service and meet legal obligations. To request access to or deletion of
-              your personal data, contact us at <span className="font-semibold text-foreground">[Support Email]</span>.
+              your personal data, contact us at <span className="font-semibold text-foreground">hello@famby.bond</span>.
             </p>
           </section>
 
           <section className="flex flex-col gap-1.5">
             <h2 className="text-base">6. Contact</h2>
             <p className="text-muted-foreground">
-              Questions about this policy can be sent to <span className="font-semibold text-foreground">[Support Email]</span>.
+              Questions about this policy can be sent to <span className="font-semibold text-foreground">hello@famby.bond</span>.
             </p>
           </section>
         </CardContent>
