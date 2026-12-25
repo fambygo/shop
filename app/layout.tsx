@@ -5,6 +5,7 @@ import { Header } from "@/components/header"
 import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
 import Link from "next/link"
+import { Suspense } from "react"
 import { cn } from "@/lib/utils"
 import "./globals.css"
 
@@ -19,7 +20,9 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
     <html lang="en" suppressHydrationWarning className={cn("font-sans", inter.variable, spaceGrotesk.variable, spaceMono.variable, syne.variable)}>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <TopProgress />
+          <Suspense fallback={null}>
+            <TopProgress />
+          </Suspense>
           <div className="flex min-h-dvh flex-col">
             <Header />
             <main className="flex-1 p-4">{children}</main>
