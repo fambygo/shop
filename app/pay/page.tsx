@@ -2,13 +2,15 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { PageBreadcrumb } from "@/components/page-breadcrumb"
-import { paddleEnv, paddleToken } from "@/lib/creds"
 import { useEffect, useState, type ReactNode } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { CreditCard } from "lucide-react"
 import { useTheme } from "next-themes"
 import Link from "next/link"
+
+const paddleClientToken = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN!
+const paddleEnv = process.env.NEXT_PUBLIC_PADDLE_ENV!
 
 type PaddleEvent = { name?: string }
 type CheckoutSettings = {
@@ -76,7 +78,7 @@ export default function Page() {
     const start = () => {
       if (cancelled) return
       const paddle = window.Paddle
-      if (!paddle || !paddleToken) {
+      if (!paddle || !paddleClientToken) {
         setStatus("error")
         return
       }
@@ -100,7 +102,7 @@ export default function Page() {
       initialized = true
       if (paddleEnv === "sandbox") paddle.Environment.set("sandbox")
       // With ?_ptxn= in the URL, Paddle.js opens the checkout for that transaction by itself, using these settings
-      paddle.Initialize({ token: paddleToken, eventCallback: (event) => onEvent?.(event), checkout: { settings } })
+      paddle.Initialize({ token: paddleClientToken, eventCallback: (event) => onEvent?.(event), checkout: { settings } })
     }
 
     if (window.Paddle) {

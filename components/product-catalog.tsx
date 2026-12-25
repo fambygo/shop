@@ -117,7 +117,6 @@ export function ProductCatalog({
           <SelectTrigger
             aria-label={`Sort products (${currentSortLabel})`}
             title={`Sort: ${currentSortLabel}`}
-            showIcon={false}
             className={cn(
               "w-9 shrink-0 cursor-pointer justify-center p-0 data-[size=default]:h-9",
               sort !== "newest" && "bg-[var(--nb-yellow)]! text-black!"
