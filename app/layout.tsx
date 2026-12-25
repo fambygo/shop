@@ -41,9 +41,9 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
             </Link>
           </footer>
           <Toaster position="top-center" swipeDirections={["left", "right", "top"]} />
-          <SpeedInsights />
-          <Analytics />
         </ThemeProvider>
+        <SpeedInsights />
+        <Analytics />
       </body>
     </html>
   )
