@@ -58,9 +58,7 @@ export default function TermsPage() {
           </section>
 
           <section className="flex flex-col gap-1.5">
-            <h2 className="text-base">
-              5. Refunds
-            </h2>
+            <h2 className="text-base">5. Refunds</h2>
             <p className="text-muted-foreground">
               Refund eligibility is described in our{" "}
               <Link href="/refund" className="font-semibold text-foreground underline underline-offset-2">
