@@ -129,7 +129,7 @@ export default async function AccountOrdersPage({ searchParams }: { searchParams
                   <div className="flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-2.5">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        {src && <Image src={src} alt={order.product_name} className="size-12 shrink-0 border-2 border-border" />}
+                        {src && <Image src={src} alt={order.product_name} sizes="48px" className="size-12 shrink-0 border-2 border-border" />}
                         <div className="min-w-0">
                           <CardTitle className="truncate">
                             {product?.active ? (

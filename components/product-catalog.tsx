@@ -115,6 +115,7 @@ export function ProductCatalog({
           }}
         >
           <SelectTrigger
+            showIcon={false}
             aria-label={`Sort products (${currentSortLabel})`}
             title={`Sort: ${currentSortLabel}`}
             className={cn(
@@ -149,9 +150,17 @@ export function ProductCatalog({
 
       {filtered.length > 0 ? (
         <div className="grid w-full auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]">
-          {filtered.map((p) => (
+          {filtered.map((p, index) => (
             <Card key={p.id} className="relative h-full [--card-spacing:--spacing(3)]">
-              {p.src && <Image src={p.src} alt={p.name} />}
+              {p.src && (
+                <Image
+                  src={p.src}
+                  alt={p.name}
+                  sizes="(max-width: 640px) 50vw, 240px"
+                  // The first row is visible right away
+                  loading={index < 5 ? "eager" : "lazy"}
+                />
+              )}
               <CardHeader>
                 <CardTitle className="line-clamp-2">
                   <Link href={`/product/${p.slug}`} className="after:absolute after:inset-0">

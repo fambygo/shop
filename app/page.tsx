@@ -1,33 +1,27 @@
 import { ProductCatalog, type CatalogProduct, type SortKey } from "@/components/product-catalog"
-import { createClient } from "@/lib/supabase/server"
+import { getProducts } from "@/lib/products"
+import { Suspense } from "react"
 
 const VALID_SORTS = new Set<SortKey>(["newest", "price-asc", "price-desc", "name-asc"])
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ q?: string; sort?: string }> }) {
+type SearchParams = Promise<{ q?: string; sort?: string }>
+
+async function FilteredCatalog({ items, searchParams }: { items: CatalogProduct[]; searchParams: SearchParams }) {
   const { q, sort } = await searchParams
-  const supabase = await createClient()
-  const { data: products } = await supabase
-    .from("products")
-    .select("id, slug, name, description, price, image, updated_at, created_at")
-    .eq("active", true)
-    .order("created_at", { ascending: false })
-
-  const items: CatalogProduct[] = (products ?? []).map((p) => ({
-    id: p.id,
-    slug: p.slug,
-    name: p.name,
-    description: p.description,
-    price: p.price,
-    src: p.image ? `${supabase.storage.from("products").getPublicUrl(p.image).data.publicUrl}?${new Date(p.updated_at).getTime()}` : null,
-    createdAt: p.created_at
-  }))
-
   const initialSort: SortKey = sort && VALID_SORTS.has(sort as SortKey) ? (sort as SortKey) : "newest"
+  return <ProductCatalog products={items} initialQuery={q ?? ""} initialSort={initialSort} />
+}
+
+export default async function HomePage({ searchParams }: { searchParams: SearchParams }) {
+  const items: CatalogProduct[] = await getProducts()
 
   return (
     <div className="mx-auto w-full max-w-6xl">
       {items.length > 0 ? (
-        <ProductCatalog products={items} initialQuery={q ?? ""} initialSort={initialSort} />
+        // The unfiltered list is prerendered; ?q= and ?sort= apply once the request arrives
+        <Suspense fallback={<ProductCatalog products={items} />}>
+          <FilteredCatalog items={items} searchParams={searchParams} />
+        </Suspense>
       ) : (
         <p className="text-sm text-muted-foreground">No products yet.</p>
       )}

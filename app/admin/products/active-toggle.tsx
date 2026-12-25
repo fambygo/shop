@@ -4,6 +4,7 @@ import { startProgress, stopProgress } from "@/lib/progress"
 import { createClient } from "@/lib/supabase/client"
 import { MIN_PRICE_CENTS } from "@/lib/format"
 import { useRouter } from "next/navigation"
+import { refreshProducts } from "@/lib/revalidate"
 import { Switch } from "@/components/ui/switch"
 import { messageOf } from "@/lib/error"
 import { useState } from "react"
@@ -29,6 +30,7 @@ export function ActiveToggle({ id, name, price, active: initialActive }: { id: s
       if (!data.length) throw new Error("Product not found or not allowed")
       setActive(next)
       toast.success(`${name} is now ${next ? "active" : "a draft"}`)
+      await refreshProducts().catch(() => toast.error("Saved, but the shop may take a minute to update"))
       router.refresh()
     } catch (error: unknown) {
       toast.error(messageOf(error))

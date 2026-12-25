@@ -14,6 +14,7 @@ import { Image } from "@/components/image"
 import { Input } from "@/components/ui/input"
 import { SubmitEvent, useState } from "react"
 import { useRouter } from "next/navigation"
+import { refreshProducts } from "@/lib/revalidate"
 import { ImageIcon } from "lucide-react"
 import { MIN_PRICE_CENTS } from "@/lib/format"
 import { messageOf } from "@/lib/error"
@@ -101,6 +102,7 @@ export function ProductForm({ product }: { product?: Product }) {
         toast.success("Product created as a draft")
       }
 
+      await refreshProducts().catch(() => toast.error("Saved, but the shop may take a minute to update"))
       router.push("/admin/products")
       router.refresh()
     } catch (error: unknown) {
@@ -127,6 +129,7 @@ export function ProductForm({ product }: { product?: Product }) {
         if (removeError) toast.error(`Image couldn't be removed: ${removeError.message}`)
       }
       toast.success("Product deleted")
+      await refreshProducts().catch(() => toast.error("Saved, but the shop may take a minute to update"))
       router.push("/admin/products")
       router.refresh()
     } catch (error: unknown) {
@@ -192,7 +195,7 @@ export function ProductForm({ product }: { product?: Product }) {
             <Field>
               <FieldLabel htmlFor="image">Image</FieldLabel>
               <Attachment state={shownImage ? "done" : "idle"} orientation="vertical">
-                <AttachmentMedia variant={shownImage ? "image" : "icon"}>{shownImage ? <Image src={shownImage} alt={name || "Product image"} /> : <ImageIcon />}</AttachmentMedia>
+                <AttachmentMedia variant={shownImage ? "image" : "icon"}>{shownImage ? <Image src={shownImage} alt={name || "Product image"} sizes="384px" /> : <ImageIcon />}</AttachmentMedia>
                 <AttachmentContent>
                   <AttachmentTitle>{file ? file.name : shownImage ? "Current image" : "No image"}</AttachmentTitle>
                   <AttachmentDescription>{file ? formatSize(file.size) : shownImage ? "Saved" : "Empty"}</AttachmentDescription>
