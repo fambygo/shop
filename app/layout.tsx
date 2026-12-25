@@ -1,11 +1,13 @@
 import { Inter, Space_Grotesk, Space_Mono, Syne } from "next/font/google"
-import { Toaster } from "@/components/ui/sonner"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 import { TopProgress } from "@/components/top-progress"
+import { Analytics } from "@vercel/analytics/next"
+import { Toaster } from "@/components/ui/sonner"
 import { Header } from "@/components/header"
 import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
-import Link from "next/link"
 import { Suspense } from "react"
+import Link from "next/link"
 import { cn } from "@/lib/utils"
 import "./globals.css"
 
@@ -39,6 +41,8 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
             </Link>
           </footer>
           <Toaster position="top-center" swipeDirections={["left", "right", "top"]} />
+          <SpeedInsights />
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>
