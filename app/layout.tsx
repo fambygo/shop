@@ -7,8 +7,8 @@ import { Header } from "@/components/header"
 import { ThemeProvider } from "next-themes"
 import { type Metadata } from "next"
 import { Suspense } from "react"
-import Link from "next/link"
 import { cn } from "@/lib/utils"
+import Link from "next/link"
 import "./globals.css"
 
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-heading" })
