@@ -61,7 +61,11 @@ function Message({ title, description, children }: { title: string; description:
 }
 
 export default function Page() {
-  const transactionId = useSearchParams().get("_ptxn")
+  const params = useSearchParams()
+  // The app links with ?txn= and opens the checkout itself. Paddle's own payment links use ?_ptxn=, which
+  // Paddle.js opens automatically, behind its full-screen loader.
+  const paymentLinkId = params.get("_ptxn")
+  const transactionId = params.get("txn") ?? paymentLinkId
   const { resolvedTheme } = useTheme()
   const [status, setStatus] = useState<Status>("opening")
 
@@ -95,14 +99,14 @@ export default function Page() {
         frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;"
       }
 
-      if (initialized) {
-        paddle.Checkout.open({ transactionId, settings })
-        return
+      if (!initialized) {
+        initialized = true
+        if (paddleEnv === "sandbox") paddle.Environment.set("sandbox")
+        paddle.Initialize({ token: paddleClientToken, eventCallback: (event) => onEvent?.(event), checkout: { settings } })
+        // Initialize already opened a payment link
+        if (paymentLinkId) return
       }
-      initialized = true
-      if (paddleEnv === "sandbox") paddle.Environment.set("sandbox")
-      // With ?_ptxn= in the URL, Paddle.js opens the checkout for that transaction by itself, using these settings
-      paddle.Initialize({ token: paddleClientToken, eventCallback: (event) => onEvent?.(event), checkout: { settings } })
+      paddle.Checkout.open({ transactionId, settings })
     }
 
     if (window.Paddle) {
@@ -121,7 +125,7 @@ export default function Page() {
       cancelled = true
       onEvent = null
     }
-  }, [transactionId, resolvedTheme])
+  }, [transactionId, paymentLinkId, resolvedTheme])
 
   const shop = (
     <Button variant="outline" nativeButton={false} render={<Link href="/" />}>

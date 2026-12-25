@@ -65,7 +65,7 @@ async function createCheckoutUrl(body: { productId: string } | { orderId: string
   }
 
   if (!data?.transactionId) throw new CheckoutError("Couldn't start checkout. Please try again")
-  return `/pay?_ptxn=${encodeURIComponent(data.transactionId)}`
+  return `/pay?txn=${encodeURIComponent(data.transactionId)}`
 }
 
 export function useBuy(productId: string) {
@@ -80,7 +80,7 @@ export function useBuy(productId: string) {
       const existingOrderId = await findOpenOrder(productId)
       if (existingOrderId) {
         try {
-          // Full page load on purpose: Paddle.js opens the checkout when /pay loads with ?_ptxn=
+          // Full page load on purpose, so /pay starts with a fresh checkout
           window.location.assign(await createCheckoutUrl({ orderId: existingOrderId }))
           return
         } catch (error: unknown) {
@@ -88,7 +88,7 @@ export function useBuy(productId: string) {
           if (!(error instanceof CheckoutError && error.code === "order_not_open")) throw error
         }
       }
-      // Full page load on purpose: Paddle.js opens the checkout when /pay loads with ?_ptxn=
+      // Full page load on purpose, so /pay starts with a fresh checkout
       window.location.assign(await createCheckoutUrl({ productId }))
     } catch (error: unknown) {
       if (error instanceof SignInRequired) {
@@ -115,7 +115,7 @@ export function usePayOrder(orderId: string) {
     startProgress()
 
     try {
-      // Full page load on purpose: Paddle.js opens the checkout when /pay loads with ?_ptxn=
+      // Full page load on purpose, so /pay starts with a fresh checkout
       window.location.assign(await createCheckoutUrl({ orderId }))
     } catch (error: unknown) {
       if (error instanceof SignInRequired) {
